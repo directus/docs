@@ -30,3 +30,7 @@ logs
 .vscode
 
 .claude/scheduled_tasks.lock
+
+# Cloudflare
+.wrangler/
+.dev.vars*

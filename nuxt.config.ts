@@ -7,6 +7,9 @@ const directusDark = JSON.parse(readFileSync('./app/assets/shiki/directus-dark.j
 
 const BASE_URL = '/docs';
 
+// Cloudflare Workers Builds sets WORKERS_CI, which also makes Nitro pick its cloudflare-module preset.
+const isCloudflare = Boolean(process.env.WORKERS_CI);
+
 type RedirectStatusCode = 301 | 302 | 307 | 308;
 
 interface RedirectRule {
@@ -70,7 +73,8 @@ export default defineNuxtConfig({
 	},
 
 	app: {
-		baseURL: BASE_URL,
+		// Nuxt Content's Workers handler appends the database file name straight onto baseURL, so it needs the trailing slash.
+		baseURL: isCloudflare ? `${BASE_URL}/` : BASE_URL,
 		buildAssetsDir: '/_nuxt-docs/',
 	},
 
@@ -88,6 +92,7 @@ export default defineNuxtConfig({
 	},
 
 	content: {
+		...(isCloudflare && { database: { type: 'd1', bindingName: 'DB' } }),
 		experimental: {
 			sqliteConnector: 'native',
 		},
@@ -194,6 +199,12 @@ export default defineNuxtConfig({
 	compatibilityDate: '2024-11-01',
 
 	nitro: {
+		cloudflare: {
+			deployConfig: true,
+			nodeCompat: true,
+		},
+		// Workers bundle every import. posthog-node lazy-loads this optional package for emails, which the docs never send.
+		...(isCloudflare && { alias: { '@react-email/render': 'unenv/mock/empty' } }),
 		compressPublicAssets: false,
 		externals: {
 			inline: ['unhead'],

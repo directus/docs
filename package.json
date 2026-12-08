@@ -83,7 +83,8 @@
 		"sharp": "^0.34.5",
 		"typescript": "6.0.3",
 		"vitest": "^4.1.12",
-		"vue-tsc": "^3.3.14"
+		"vue-tsc": "^3.3.14",
+		"wrangler": "4.171.0"
 	},
 	"pnpm": {
 		"overrides": {

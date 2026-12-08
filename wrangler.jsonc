@@ -1,0 +1,21 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "docs-cloudflare-test",
+	"compatibility_date": "2026-12-01",
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "docs-cloudflare-test",
+			"database_id": "18f1befe-e815-4671-8b96-b570c487e56a",
+		},
+	],
+	"assets": {
+		// Serve prerendered pages at /docs/page instead of redirecting to /docs/page/, matching Vercel.
+		"html_handling": "drop-trailing-slash",
+	},
+	// Keep runtime variables set in the Cloudflare dashboard when deploying.
+	"keep_vars": true,
+	"observability": {
+		"enabled": true,
+	},
+}
