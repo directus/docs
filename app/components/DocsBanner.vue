@@ -47,6 +47,7 @@ useHead(computed(() => ({
 			</NuxtLink>
 
 			<button
+				class="flex"
 				aria-label="Close"
 				@click="dismiss(banner.id)"
 			>
