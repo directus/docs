@@ -23,7 +23,7 @@
 	},
 	"dependencies": {
 		"@ai-sdk/vue": "3.0.331",
-		"@directus/openapi": "0.4.0",
+		"@directus/openapi": "0.5.0",
 		"@directus/sdk": "^21.3.0",
 		"@directus/vue-split-panel": "^0.8.13",
 		"@fontsource-variable/inter": "^5.3.0",
