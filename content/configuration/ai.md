@@ -34,17 +34,19 @@ When `MCP_ENABLED` is set to `false`, the MCP server cannot be enabled through *
 
 ## Model Context Protocol OAuth
 
-MCP OAuth adds browser-based authorization for compatible MCP clients. Set `MCP_OAUTH_ENABLED` to `true` to mount the OAuth discovery, authorization, token, registration, and revocation routes.
+MCP OAuth adds browser-based authorization for compatible MCP clients. It is on by default, which mounts the OAuth discovery, authorization, token, registration, and revocation routes. Set `MCP_OAUTH_ENABLED` to `false` to turn it off.
 
-Client registration modes are separately opt-in. Enable at least one registration mode with `MCP_OAUTH_DCR_ENABLED=true` for Dynamic Client Registration or `MCP_OAUTH_CIMD_ENABLED=true` for Client ID Metadata Document registration. Both the environment variable and project setting must allow a registration mode before Directus advertises or accepts it.
+MCP OAuth needs `PUBLIC_URL` to be a full URL like `https://directus.example.com` (`http` or `https`, a host, an optional path, and no query, fragment, or credentials), because the OAuth URLs are built from it. Otherwise Directus turns MCP OAuth off at startup and logs a warning.
 
-After enabling the environment variables, enable **OAuth Enabled** and at least one client registration mode in **Settings** > **AI** > **Model Context Protocol** for each project that should allow MCP OAuth.
+Client ID Metadata Document registration is on by default. Dynamic Client Registration is off; enable it with `MCP_OAUTH_DCR_ENABLED=true`. Both the environment variable and project setting must allow a registration mode before Directus advertises or accepts it.
+
+New projects have **OAuth Enabled** and **Client ID Metadata Document** turned on in **Settings** > **AI** > **Model Context Protocol**. Projects created on earlier versions keep their saved settings, so enable them there for each project that should allow MCP OAuth. MCP itself stays off until an administrator enables **MCP Server**.
 
 The MCP OAuth authorization endpoint and Dynamic Client Registration endpoint use dedicated rate limiter pools. See [Security & Limits](/configuration/security-limits#rate-limiting) for the `RATE_LIMITER_MCP_OAUTH_*` and `RATE_LIMITER_MCP_OAUTH_REGISTRATION_*` variables.
 
 | Variable | Description | Default Value |
 | -------- | ----------- | ------------- |
-| `MCP_OAUTH_ENABLED` | Whether MCP OAuth routes are mounted. Set to `true` before enabling MCP OAuth in project settings. | `false` |
+| `MCP_OAUTH_ENABLED` | Whether MCP OAuth routes are mounted. Requires a full `PUBLIC_URL`. Set to `false` to turn MCP OAuth off for the instance. | `true` |
 | `MCP_OAUTH_AUTH_CODE_TTL` | How long an OAuth authorization code remains valid before the client exchanges it for tokens. | `60s` |
 | `MCP_OAUTH_MAX_CLIENTS` | Maximum number of registered OAuth clients. Set to `0` to disable the limit. | `10000` |
 | `MCP_OAUTH_CLIENT_UNUSED_TTL` | How long an unused registered client can remain before cleanup removes it. | `24h` |
@@ -54,7 +56,7 @@ The MCP OAuth authorization endpoint and Dynamic Client Registration endpoint us
 | `MCP_OAUTH_ALLOWED_REDIRECT_DOMAINS` | Comma-separated domain allowlist for HTTPS OAuth redirect URIs. Leave empty to allow any valid HTTPS redirect URI. Loopback redirects and configured custom-scheme redirects are allowed separately. | `''` |
 | `MCP_OAUTH_ALLOWED_CUSTOM_REDIRECTS` | Comma-separated allowlist of custom URI-scheme redirect authorities for desktop MCP clients. Set to an empty value to disable custom-scheme redirects. | `raycast://oauth,cursor://cursor.mcp` |
 | `MCP_OAUTH_DCR_ENABLED` | Whether Dynamic Client Registration can be enabled in project settings. | `false` |
-| `MCP_OAUTH_CIMD_ENABLED` | Whether Client ID Metadata Document registration can be enabled in project settings. | `false` |
+| `MCP_OAUTH_CIMD_ENABLED` | Whether Client ID Metadata Document registration can be enabled in project settings. | `true` |
 | `MCP_OAUTH_CIMD_ALLOW_HTTP` | Allow `http://` Client ID Metadata Document URLs. Keep disabled outside local development. | `false` |
 | `MCP_OAUTH_CIMD_ALLOWED_DOMAINS` | Comma-separated list of domains allowed to use Client ID Metadata Document registration. Leave empty to allow any valid metadata document domain. | `''` |
 | `MCP_OAUTH_CIMD_BLOCKED_TLDS` | Comma-separated list of top-level domains blocked for Client ID Metadata Document registration. | `test,localhost,invalid,example,local,onion` |
