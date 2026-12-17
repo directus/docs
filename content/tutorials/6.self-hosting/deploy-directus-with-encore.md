@@ -95,9 +95,8 @@ Create `server.ts`, which declares the infrastructure, sets the [configuration v
 import { spawnSync } from 'node:child_process'
 import http from 'node:http'
 import { syncBuiltinESMExports } from 'node:module'
-import { appMeta } from '@encore.dev/sdk'
+import { appMeta, gateway } from '@encore.dev/sdk/env'
 import { secret } from '@encore.dev/sdk/config'
-import { url } from '@encore.dev/sdk/gateways'
 import { Database } from '@encore.dev/sdk/storage/postgres'
 import { Database as Redis } from '@encore.dev/sdk/storage/redis'
 import { instrumentHTTP } from '@encore.dev/sdk/tracing/node'
@@ -139,7 +138,7 @@ if (addr) {
   env.PORT = addr.slice(addr.lastIndexOf(':') + 1)
 }
 
-env.PUBLIC_URL ||= url('api')
+env.PUBLIC_URL ||= gateway('api').url
 env.SECRET ||= directusSecret() || (local ? 'local-development-only-secret-0123456789' : '')
 env.ADMIN_EMAIL ||= 'admin@example.com'
 env.ADMIN_PASSWORD ||= adminPassword() || (local ? 'directus' : '')
