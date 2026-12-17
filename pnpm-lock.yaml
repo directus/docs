@@ -15,8 +15,8 @@ importers:
         specifier: 3.0.331
         version: 3.0.331(vue@3.5.45(typescript@6.0.3))(zod@4.6.7)
       '@directus/openapi':
-        specifier: 0.4.0
-        version: 0.4.0
+        specifier: 0.5.0
+        version: 0.5.0
       '@directus/sdk':
         specifier: ^21.3.0
         version: 21.3.0
@@ -416,8 +416,8 @@ packages:
     peerDependencies:
       devframe: 1.3.3
 
-  '@directus/openapi@0.4.0':
-    resolution: {integrity: sha512-jtNLw9DGIa4+Mq2wKtfvzVUXV6bHc9tFroW4gYt9pP5YmRFLbA314Wh/ouQN06zXCD+qUaEK7F8sr6Qum64GJw==}
+  '@directus/openapi@0.5.0':
+    resolution: {integrity: sha512-+yUquoK2unq+96grWI2otOS8JkezmAUf5S59SqK01uONqPHbUPRSaOV0Sc0cg9TOxUX0OWY09DDvOc/QNi5o3Q==}
     engines: {node: '>=22', pnpm: '>=10 <11'}
 
   '@directus/sdk@21.3.0':
@@ -8583,7 +8583,7 @@ snapshots:
       h3: 1.15.11
       pathe: 2.0.3
 
-  '@directus/openapi@0.4.0': {}
+  '@directus/openapi@0.5.0': {}
 
   '@directus/sdk@21.3.0': {}
 
