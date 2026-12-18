@@ -27,6 +27,7 @@ const oasNavigation = computed(() => apiReferenceNavigation.map((group) => {
 					}"
 				>
 					<UContentNavigation
+						:key="route.path"
 						:navigation="oasNavigation"
 						highlight
 						variant="link"
