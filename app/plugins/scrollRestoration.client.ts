@@ -52,10 +52,17 @@ export default defineNuxtPlugin((nuxtApp) => {
 	});
 
 	router.afterEach((to, _from, failure) => {
-		historyRestore.active = !failure && popTarget !== undefined && router.resolve(popTarget).fullPath === to.fullPath;
+		const isPopTarget = popTarget !== undefined && router.resolve(popTarget).fullPath === to.fullPath;
+		// A navigation cancelled by a newer Back/Forward finishes after that one starts; leave its target alone.
+		if (failure) {
+			if (isPopTarget) popTarget = undefined;
+			return;
+		}
+
+		historyRestore.active = isPopTarget;
 		historyRestore.pendingPosition = undefined;
+		historyRestore.navigation++;
 		popTarget = undefined;
-		if (failure) return;
 
 		const position = window.history.state?.position as number | undefined;
 		// A push discards every forward entry and a replace changes its own; drop their offsets so a reused position

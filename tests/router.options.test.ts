@@ -39,7 +39,7 @@ describe('router scroll behavior', () => {
 
 		await routerOptions.scrollBehavior?.(
 			{ path: '/guides/connect/query-parameters', hash: '#deep' } as never,
-			{ path: '/' } as never,
+			{ path: '/', matched: [{}] } as never,
 			null as never,
 		);
 
@@ -54,7 +54,7 @@ describe('router scroll behavior', () => {
 
 		await routerOptions.scrollBehavior?.(
 			{ path: '/guides/connect/query-parameters', hash: '' } as never,
-			{ path: '/guides/connect/query-parameters', hash: '#deep' } as never,
+			{ path: '/guides/connect/query-parameters', hash: '#deep', matched: [{}] } as never,
 			{ left: 0, top: 0 },
 		);
 
@@ -72,7 +72,7 @@ describe('router scroll behavior', () => {
 
 		await routerOptions.scrollBehavior?.(
 			{ path: '/guides/connect/query-parameters', hash: '#deep' } as never,
-			{ path: '/' } as never,
+			{ path: '/', matched: [{}] } as never,
 			{ left: 0, top: 0 },
 		);
 

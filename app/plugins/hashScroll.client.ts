@@ -23,16 +23,10 @@ export default defineNuxtPlugin((nuxtApp) => {
 		const href = link?.getAttribute('href');
 		if (!href || href === '#') return;
 
-		let hash = href;
-		try {
-			hash = `#${decodeURIComponent(href.slice(1))}`;
-		}
-		catch {
-			// Malformed escapes are used as written.
-		}
-
+		// Resolving the raw href keeps the query and lets the router decode the fragment once.
+		const target = router.resolve(`${route.fullPath.split('#')[0]}${href}`);
 		event.preventDefault();
-		if (hash === route.hash) scrollToHashWhenReady(hash);
-		else router.push({ path: route.path, query: route.query, hash });
+		if (target.hash === route.hash) scrollToHashWhenReady(route.hash);
+		else router.push(target);
 	});
 });
