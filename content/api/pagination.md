@@ -182,7 +182,7 @@ const matching = await directus.request(
 ```
 ::
 
-GraphQL does not support `meta`, and the SDK unwraps REST responses to return only `data`, so use `aggregate` queries for counts in the SDK. REST responses include a `meta` object alongside `data`:
+The SDK unwraps REST responses to return only `data`, so use `aggregate` queries for counts in the SDK. REST responses include a `meta` object alongside `data`:
 
 ```json
 {

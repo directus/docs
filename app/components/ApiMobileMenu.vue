@@ -1,9 +1,23 @@
 <script setup lang="ts">
+import { scrollToHashWhenReady } from '~/router.options';
+
 const route = useRoute();
 const menuDrawerOpen = ref(false);
-watch(() => [route.path, route.hash], () => {
+const pendingHash = ref<string | null>(null);
+
+watch(() => [route.path, route.hash], ([, hash]) => {
+	if (menuDrawerOpen.value && hash) {
+		pendingHash.value = hash;
+	}
 	menuDrawerOpen.value = false;
 });
+
+function handleDrawerAfterLeave() {
+	if (!pendingHash.value) return;
+	const hash = pendingHash.value;
+	pendingHash.value = null;
+	scrollToHashWhenReady(hash);
+}
 
 const { mobileSectionNavigation, currentSection, allSectionItems } = useSectionNavigation();
 </script>
@@ -17,6 +31,7 @@ const { mobileSectionNavigation, currentSection, allSectionItems } = useSectionN
 			inset
 			:handle="false"
 			:ui="{ content: 'w-full max-w-2/3' }"
+			@after:leave="handleDrawerAfterLeave"
 		>
 			<UButton
 				label="Menu"

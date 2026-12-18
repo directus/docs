@@ -15,6 +15,7 @@ export default function flattenSchema(openapi: OpenAPIObject, schema: SchemaObje
 		name?: string,
 		seen: ReadonlySet<string> = new Set(),
 		required = false,
+		inheritedRequired?: ReadonlySet<string>,
 	): FlattenedParam | null => {
 		const refStr = '$ref' in schemaOrRef ? schemaOrRef.$ref : null;
 		const objectRef = refStr ? refName(refStr) : undefined;
@@ -41,8 +42,11 @@ export default function flattenSchema(openapi: OpenAPIObject, schema: SchemaObje
 
 		const union = schema.anyOf ?? schema.oneOf;
 		if (union) {
+			const wrapperRequired = schema.required?.length || inheritedRequired?.size
+				? new Set([...(schema.required ?? []), ...(inheritedRequired ?? [])])
+				: undefined;
 			node.anyOf = union
-				.map(child => parseLevel(child, undefined, nextSeen))
+				.map(child => parseLevel(child, undefined, nextSeen, false, wrapperRequired))
 				.filter((child): child is FlattenedParam => child !== null);
 
 			if (!node.objectRef && union.length === 1 && '$ref' in union[0]!) {
@@ -53,10 +57,11 @@ export default function flattenSchema(openapi: OpenAPIObject, schema: SchemaObje
 		}
 
 		if (schema.type === 'object' || schema.properties) {
-			const requiredFields = new Set(schema.required ?? []);
-			node.children = Object.entries(schema.properties ?? {})
+			const requiredFields = new Set([...(schema.required ?? []), ...(inheritedRequired ?? [])]);
+			const children = Object.entries(schema.properties ?? {})
 				.map(([key, value]) => parseLevel(value, key, nextSeen, requiredFields.has(key)))
 				.filter((child): child is FlattenedParam => child !== null);
+			if (children.length > 0) node.children = children;
 		}
 
 		if (schema.type === 'array') {

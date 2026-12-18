@@ -24,7 +24,13 @@ const renderableChildren = computed(() => (props.param.children ?? []).filter(is
 const renderableAnyOf = computed(() => (props.param.anyOf ?? []).filter(isRenderable));
 const hasNested = computed(() => renderableChildren.value.length > 0 || renderableAnyOf.value.length > 0);
 const isArrayOfObjects = computed(() => props.param.type === 'array' && hasNested.value);
-const arrayItemType = computed(() => isArrayOfObjects.value ? 'object' : (props.param.itemsType ?? 'unknown'));
+const arrayItemType = computed(() => {
+	if (renderableAnyOf.value.length > 0) {
+		const types = [...new Set(renderableAnyOf.value.map(option => option.objectRef ?? option.type ?? 'unknown'))];
+		return types.length > 1 ? `(${types.join(' | ')})` : (types[0] ?? 'unknown');
+	}
+	return isArrayOfObjects.value ? 'object' : (props.param.itemsType ?? 'unknown');
+});
 const hasTypeLabel = computed(() => Boolean(props.param.type || props.param.objectRef || props.param.itemsRef));
 
 const enumDisplay = computed(() => {
