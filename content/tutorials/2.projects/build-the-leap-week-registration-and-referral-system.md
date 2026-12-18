@@ -167,7 +167,7 @@ export default defineNuxtConfig({
 		'/': { swr: true },
 		'/auth/**': { swr: true },
 		'/api/logo/**': {
-			proxy: 'https://logo.clearbit.com/**',
+			proxy: 'https://api.example.com/logos/**', // Replace with your logo API endpoint
 			swr: true,
 			cache: {
 				maxAge: 60 * 60 * 24, // 24 hours
