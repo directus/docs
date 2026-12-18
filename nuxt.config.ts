@@ -247,6 +247,9 @@ export default defineNuxtConfig({
 
 	llms: {
 		domain: 'https://directus.com/docs',
+		contentRawMarkdown: {
+			rewriteLLMSTxt: false,
+		},
 		title: 'Directus Documentation',
 		description:
 			'Directus is a real-time API and no-code Data Studio for managing any SQL database. It provides REST and GraphQL APIs, granular access control, authentication, file storage, automations, realtime via WebSockets, analytics dashboards, AI integration, and a full extension system. The Data Studio is a web application for non-technical users to browse, manage, and visualize data without writing code.',
