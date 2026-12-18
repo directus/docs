@@ -28,7 +28,7 @@ const hasMarkdown = computed(() => /[`*_[\]<>#|\n]|\]\(/.test(props.value));
 		v-if="hasMarkdown"
 		:value="value"
 	/>
-	<p v-else>
+	<ProseP v-else>
 		{{ value }}
-	</p>
+	</ProseP>
 </template>
