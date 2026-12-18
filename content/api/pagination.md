@@ -36,7 +36,7 @@ const result = await directus.request(
 ```
 ::
 
-::callout{icon="material-symbols:warning-outline"}
+::callout{icon="i-lucide-triangle-alert" color="warning"}
 **Large limits and performance**
 Fetching very large result sets can degrade performance or trigger timeouts. The `QUERY_LIMIT_MAX` environment variable caps the maximum allowed value of `limit` and cannot be overridden per request.
 ::
@@ -105,7 +105,7 @@ const result = await directus.request(
 ```
 ::
 
-::callout{icon="material-symbols:info-outline"}
+::callout{icon="i-lucide-info"}
 **Page or offset, not both**
 Use `page` for fixed-size pagination and `offset` for arbitrary starts. If both are sent, `page` takes precedence.
 ::
@@ -194,7 +194,7 @@ The SDK unwraps REST responses to return only `data`, so use `aggregate` queries
 }
 ```
 
-::callout{icon="material-symbols:info-outline"}
+::callout{icon="i-lucide-info"}
 **GraphQL counts**
 GraphQL doesn't accept `meta`. Use the aggregate endpoint to get counts:
 ```graphql
@@ -274,7 +274,7 @@ while (true) {
 }
 ```
 
-::callout{icon="material-symbols:warning-outline"}
+::callout{icon="i-lucide-triangle-alert" color="warning"}
 **Avoid `limit=-1` for large collections**
 `-1` returns the full collection in a single response, which can exhaust memory on the server and the client. Walk pages instead, or run an aggregate query if you only need counts.
 ::
@@ -284,4 +284,4 @@ while (true) {
 | Variable              | Default | Description                                                              |
 | --------------------- | ------- | ------------------------------------------------------------------------ |
 | `QUERY_LIMIT_DEFAULT` | `100`   | The default `limit` applied when none is sent.                           |
-| `QUERY_LIMIT_MAX`     | —       | The hard cap on `limit`. Requests above this are rejected. `-1` disables.|
+| `QUERY_LIMIT_MAX`     | None    | The hard cap on `limit`. Requests above this are rejected. `-1` disables.|

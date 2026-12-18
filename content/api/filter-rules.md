@@ -175,12 +175,14 @@ Keep these distinctions in mind:
 
 ## Dynamic Variables
 
-| Variable             | Description                                                                                      |
-| -------------------- | ------------------------------------------------------------------------------------------------ |
-| `$CURRENT_USER`      | The primary key of the currently authenticated user.                                             |
-| `$CURRENT_ROLE`      | The primary key of the role for the currently authenticated user                                 |
-| `$NOW`               | The current timestamp                                                                            |
-| `$NOW(<adjustment>)` | The current timestamp plus/minus a given distance, for example `$NOW(-1 year)`, `$NOW(+2 hours)` |
+| Variable | Description |
+| --- | --- |
+| `$CURRENT_USER` | The primary key of the currently authenticated user. |
+| `$CURRENT_ROLE` | The primary key of the role for the currently authenticated user. |
+| `$CURRENT_ROLES` | Array of role IDs for the currently authenticated user (use with `_in`). |
+| `$CURRENT_POLICIES` | Array of policy IDs applied to the currently authenticated user (use with `_in`). |
+| `$NOW` | The current timestamp. |
+| `$NOW(<adjustment>)` | The current timestamp plus/minus a given distance, for example `$NOW(-1 year)`, `$NOW(+2 hours)`. |
 
 ::example{title="Examples"}
   ::tabs
@@ -212,8 +214,8 @@ Keep these distinctions in mind:
   ::
 
 ::example
-**Nested user and role variables in permissions**
-When configuring permissions, `$CURRENT_USER` and `$CURRENT_ROLE` allow you to specify any related field, such as `$CURRENT_ROLE.name` or `$CURRENT_USER.avatar.filesize`.
+**Nested user and role variables**
+`$CURRENT_USER` and `$CURRENT_ROLE` allow you to specify any related field in both API filters and permissions, such as `$CURRENT_ROLE.name` or `$CURRENT_USER.avatar.filesize`.
 ::
 
 ## Current Item Values
@@ -372,12 +374,12 @@ There exists both a `cities` and a `countries` collection. `cities` have an M2O 
 
 ## Limits
 
-Filters are bounded so that a single request cannot force an unbounded amount of parsing work. A filter that exceeds one of these limits is rejected with an [`INVALID_QUERY`](/guides/connect/errors) error:
+Filters are bounded so that a single request cannot force an unbounded amount of parsing work. A filter that exceeds one of these limits is rejected with an [`INVALID_QUERY`](/api/errors) error:
 
-- A filter can contain at most `QUERY_FILTER_MAX_NODES` nodes (default `10000`). Every object, array, and value counts as one node, and the allowance is shared across a whole query, including any filter nested under [`deep`](/guides/connect/query-parameters#deep).
+- A filter can contain at most `QUERY_FILTER_MAX_NODES` nodes (default `10000`). Every object, array, and value counts as one node, and the allowance is shared across a whole query, including any filter nested under [`deep`](/api/query-parameters#deep).
 - A filter can nest at most `QUERY_FILTER_MAX_DEPTH` levels deep (default `50`). The array that `_and` and `_or` wrap their operands in is not a level of its own.
 - A `$CURRENT_USER`, `$CURRENT_ROLE`, `$CURRENT_ROLES`, or `$CURRENT_POLICIES` path can traverse at most `MAX_RELATIONAL_DEPTH` relations (default `10`), the same limit that applies to the fields you request.
 
 When a dynamic variable such as `$CURRENT_USER` reads a one-to-many or many-to-many field in a permission rule, Directus fetches at most `QUERY_LIMIT_DEFAULT` related items (default `100`). For example, if `$CURRENT_USER.projects` links to 150 projects, a rule using `{ "id": { "_in": "$CURRENT_USER.projects" } }` only matches 100 of them. Raise `QUERY_LIMIT_DEFAULT` if your users can have more related items than that.
 
-See [Security & Limits](/configuration/security-limits#limits--optimizations) to change these values.
+See [Security & Limits](/configuration/security-limits#limits-optimizations) to change these values.

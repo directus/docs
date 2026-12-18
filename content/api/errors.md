@@ -124,151 +124,24 @@ The `code` value in `extensions` lets you handle errors programmatically without
 Extensions, flows, imports, and upload handlers can return additional error codes. Handle unknown codes with a generic fallback.
 ::
 
-## Handling Errors
+## Transport Behavior
 
-### REST API
+- **REST**: Failed requests return a non-2xx HTTP status code with an `errors` array in the JSON body.
+- **SDK**: The SDK throws a `DirectusError` containing the parsed `errors` array and the raw `response` object. Use `isDirectusError(error)` to narrow the type and branch on `extensions.code`.
+- **GraphQL**: Resolver errors can return `200 OK` with an `errors` array in the body, while invalid syntax or request-level failures can return a non-2xx status. Always check both the HTTP status and the `errors` array.
 
-Check the response status, then read `errors[].extensions.code` to branch on specific failure modes:
+### Extension Metadata
 
-```js
-const response = await fetch('https://example.directus.app/items/articles', {
-	headers: { Authorization: `Bearer ${token}` },
-});
+Error entries can include additional fields in `extensions` depending on the code:
 
-const body = await response.json();
-
-if (!response.ok) {
-	const error = body.errors?.[0];
-	const code = error?.extensions?.code;
-
-	switch (code) {
-		case 'TOKEN_EXPIRED':
-			// Refresh the token and retry
-			break;
-		case 'FORBIDDEN':
-			// Show a permissions message to the user
-			break;
-		case 'REQUESTS_EXCEEDED':
-			// Back off and retry later
-			break;
-		default:
-			console.error(error?.message);
-	}
-}
-```
-
-### SDK
-
-The SDK throws the parsed error response when a request fails. Wrap calls in `try/catch` and inspect `errors[].extensions.code`:
-
-```ts
-import { createDirectus, rest, readItems } from '@directus/sdk';
-
-const directus = createDirectus('https://example.directus.app').with(rest());
-
-try {
-	const articles = await directus.request(readItems('articles'));
-} catch (err) {
-	const error = err.errors?.[0];
-	const code = error?.extensions?.code;
-
-	if (code === 'TOKEN_EXPIRED') {
-		// Refresh the token and retry
-	} else if (code === 'FORBIDDEN') {
-		// Handle permission denial
-	} else {
-		console.error(error?.message ?? err);
-	}
-}
-```
-
-The SDK error includes the raw `response`, so you can read `err.response.status` when you use the default fetch client. Prefer `code` for programmatic handling because it is stable across transports.
-
-### GraphQL
-
-GraphQL resolver errors can return `200 OK` with an `errors` array in the response body. Request-level failures, such as invalid GraphQL syntax or validation errors, can return a non-2xx HTTP status. Check both the response status and the `errors` array:
-
-```js
-const response = await fetch('https://example.directus.app/graphql', {
-	method: 'POST',
-	headers: {
-		'Content-Type': 'application/json',
-		Authorization: `Bearer ${token}`,
-	},
-	body: JSON.stringify({ query: '{ articles { id title } }' }),
-});
-
-const body = await response.json();
-const { data, errors } = body;
-
-if (!response.ok || errors) {
-	for (const error of errors ?? []) {
-		const code = error.extensions?.code;
-
-		if (code === 'FORBIDDEN') {
-			// Handle permission denial
-		}
-	}
-}
-```
-
-## Common Patterns
-
-### Refreshing an Expired Token
-
-`TOKEN_EXPIRED` indicates the request was authenticated but the access token has expired. Use the refresh token to get a new pair and retry the request:
-
-```ts
-import { createDirectus, rest, authentication } from '@directus/sdk';
-
-const directus = createDirectus('https://example.directus.app')
-	.with(authentication())
-	.with(rest());
-
-try {
-	await directus.request(/* ... */);
-} catch (err) {
-	if (err.errors?.[0]?.extensions?.code === 'TOKEN_EXPIRED') {
-		await directus.refresh();
-		await directus.request(/* ... */);
-	}
-}
-```
-
-### Backing Off on Rate Limits
-
-When you receive `REQUESTS_EXCEEDED`, retry with exponential backoff rather than retrying immediately:
-
-```ts
-async function withRetry(fn, attempts = 3) {
-	for (let i = 0; i < attempts; i++) {
-		try {
-			return await fn();
-		} catch (err) {
-			const code = err.errors?.[0]?.extensions?.code;
-			if (code !== 'REQUESTS_EXCEEDED' || i === attempts - 1) throw err;
-			await new Promise((r) => setTimeout(r, 2 ** i * 1000));
-		}
-	}
-}
-```
-
-### Surfacing Validation Errors
-
-`FAILED_VALIDATION` errors include the offending `field`, `path`, and validation `type` in `extensions`. Database constraint errors like `RECORD_NOT_UNIQUE`, `NOT_NULL_VIOLATION`, `INVALID_FOREIGN_KEY`, `VALUE_OUT_OF_RANGE`, and `VALUE_TOO_LONG` can include `collection`, `field`, or `value`. `INVALID_PAYLOAD` includes a `reason`. Use these fields to display actionable errors in your UI:
-
-```ts
-catch (err) {
-	for (const error of err.errors ?? []) {
-		const { code, field, collection } = error.extensions ?? {};
-		if (field) {
-			showFieldError(field, error.message);
-		}
-	}
-}
-```
+| Code | Additional `extensions` fields |
+| --- | --- |
+| `FAILED_VALIDATION` | `field`, `path`, `type` |
+| `RECORD_NOT_UNIQUE`, `NOT_NULL_VIOLATION`, `INVALID_FOREIGN_KEY`, `VALUE_OUT_OF_RANGE`, `VALUE_TOO_LONG` | `collection`, `field`, `value` |
+| `INVALID_PAYLOAD` | `reason` |
 
 ## Next Steps
 
-- Review [authentication](/guides/auth/tokens-cookies) for token and session handling.
-- Read the [SDK guide](/guides/connect/sdk) for the full client API.
+- Handle write errors in REST, GraphQL, and the SDK in [Mutating Data](/guides/connect/mutating-data#handle-errors).
+- Review [Tokens and Cookies](/guides/auth/tokens-cookies) for token refresh and session handling.
+- Read the [Directus SDK](/guides/connect/sdk) guide for the full client API.
