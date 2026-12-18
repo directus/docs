@@ -6,11 +6,19 @@ description: Configuration for internal and output caching.
 
 :partial{content="config-env-vars"}
 
-Directus has a built-in data-caching option. Enabling this will cache the output of requests (based on the current user
-and exact query parameters used) into configured cache storage location. This drastically improves API performance, as
-subsequent requests are served straight from this cache. Enabling cache will also make Directus return accurate
-cache-control headers. Depending on your setup, this will further improve performance by caching the request in
-middleman servers (like CDNs) and even the browser.
+Directus has a built-in data-caching option. Enabling it caches API responses in your configured cache store, so subsequent matching requests are served straight from cache. Enabling cache also makes Directus return `Cache-Control` headers, allowing middleman servers (like CDNs) and browsers to cache responses depending on your setup.
+
+Directus generates each cache key from the following request properties:
+
+- **Directus version**
+- **Current user ID** (or `null` for unauthenticated requests)
+- **Request path** (excluding the raw query string)
+- **Sanitized Directus query parameters** (or the GraphQL query and variables for `/graphql` requests)
+- **Configured flow query parameters** for `GET` webhook flow triggers (`/flows/trigger/<uuid>`), limited to the parameter names configured on the flow trigger
+- **Share ID**, when the request uses a share
+- **Request IP address**, when an applicable access policy defines a matching IP access rule
+
+Because Directus hashes only recognized, sanitized query parameters rather than the raw query string, arbitrary or unknown URL query parameters are ignored. Adding a random cache-busting query parameter does not create a new cache entry or bypass the cache. To skip the cache on a request, enable `CACHE_SKIP_ALLOWED` and send a `Cache-Control: no-store` header.
 
 ::callout{icon="i-lucide-info"}
 **Internal Caching**
