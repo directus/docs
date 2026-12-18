@@ -103,7 +103,7 @@ spec:
     spec:
       containers:
       - name: directus
-        image: directus:12.7.0
+        image: directus/directus:12.7.0
         ports:
           - containerPort: 80
         env:
@@ -192,7 +192,7 @@ spec:
     spec:
       containers:
       - name: directus
-        image: directus:12.7.0
+        image: directus/directus:12.7.0
         ports:
           - containerPort: 80
 ```

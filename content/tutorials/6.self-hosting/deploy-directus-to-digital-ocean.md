@@ -41,8 +41,6 @@ CMD : \
 ```
 
 - It's recommended to specify a version of the Directus image. If this is omitted, the latest version will always be used, which could cause errors if there are any breaking changes. You can update the version here to update Directus.
-- Corepack is enabled as it allows us to use the pnpm package manager (used by Directus) without installing it.
-- Chown gives the proper permissions needed for node to access the files.
 - Port 8055 is exposed, which DigitalOcean will read and handle automatically during deployment.
 - The bootstrap command is run to pull info from the ENV to either install the database (if it's empty) or migrate it to the latest version (if it already exists and has missing migrations).
 
