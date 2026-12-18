@@ -1,7 +1,20 @@
 <script setup lang="ts">
 import { apiReferenceNavigation } from '~/generated/api-reference/meta';
 
-const oasNavigation = apiReferenceNavigation;
+const route = useRoute();
+
+// UContentNavigation matches the open group against endpoint paths, which all carry a hash
+// that route.path never has, so the active group is set here instead.
+const oasNavigation = computed(() => apiReferenceNavigation.map((group) => {
+	const active = route.path.replace(/\/$/, '') === group.path;
+
+	return {
+		...group,
+		active,
+		defaultOpen: active,
+		children: [...group.children],
+	};
+}));
 </script>
 
 <template>
@@ -16,9 +29,7 @@ const oasNavigation = apiReferenceNavigation;
 					<UContentNavigation
 						:navigation="oasNavigation"
 						highlight
-						default-open
 						variant="link"
-						type="single"
 					/>
 				</UPageAside>
 			</template>
