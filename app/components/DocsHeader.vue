@@ -67,6 +67,10 @@ const groupItems = computed(() =>
 					:key="index"
 					v-bind="{ color: 'neutral', variant: 'ghost', ...link }"
 				/>
+				<UColorModeButton
+					class="ml-auto"
+					square
+				/>
 			</div>
 			<UContentNavigation
 				:navigation="allSectionItems"
