@@ -186,7 +186,7 @@ The SDK unwraps REST responses to return only `data`, so use `aggregate` queries
 
 ```json
 {
-	"data": [ /* ... */ ],
+	"data": [],
 	"meta": {
 		"filter_count": 412,
 		"total_count": 1879
@@ -248,7 +248,7 @@ const result = await directus.request(
 
 ## Walking All Items
 
-To process every item in a collection, page until you've seen all of them. Track progress against `filter_count` and stop when the returned page is empty or you've fetched everything.
+To process every item in a collection, page with a deterministic `sort` until a page returns fewer items than `limit`.
 
 ```js
 import { createDirectus, rest, readItems } from '@directus/sdk';

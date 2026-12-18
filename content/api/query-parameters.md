@@ -133,7 +133,7 @@ const result = await directus.request(
 
 ## Filter
 
-Specify which items are returned based on the result of a [filter rule](/guides/connect/filter-rules).
+Specify which items are returned based on the result of a [filter rule](/api/filter-rules).
 
 ::code-group
 
@@ -208,7 +208,7 @@ const result = await directus.request(
 
 ## Sort
 
-What fields to sort results by. Sorting defaults to ascending, but appending a `-` will reverse this. Fields are prioritized by the order in the parameter. The dot notation is used to sort with values of related fields.
+What fields to sort results by. Sorting defaults to ascending, but prefixing a field with `-` will reverse this. Fields are prioritized by the order in the parameter. The dot notation is used to sort with values of related fields.
 
 ::code-group
 
@@ -492,7 +492,7 @@ GET /items/posts
 ```graphql [GraphQL]
 query {
   posts {
-    translations(filter: { languages_code: { _eq: "en-US" } }) {
+    translations(filter: { languages_code: { code: { _eq: "en-US" } } }) {
       id
     }
   }
@@ -530,7 +530,7 @@ Only get 3 related posts, with only the top rated comment nested:
     "related_posts": {
       "_limit": 3,
       "comments": {
-        "_sort": "rating",
+        "_sort": "-rating",
         "_limit": 1
       }
     }
@@ -550,14 +550,13 @@ Rename fields for this request, and fetch the same nested data set multiple time
 GET /items/posts
 	?alias[all_translations]=translations
 	&alias[dutch_translations]=translations
-	&deep[dutch_translations][_filter][code][_eq]=nl-NL
+	&deep[dutch_translations][_filter][languages_code][_eq]=nl-NL
 ```
 
 ```graphql [GraphQL]
-# Natively supported by GraphQL.
 query {
   posts {
-    dutch_translations: translations(filter: { code: { _eq: "nl-NL" } }) {
+    dutch_translations: translations(filter: { languages_code: { code: { _eq: "nl-NL" } } }) {
       id
     }
 
@@ -581,7 +580,7 @@ const result = await directus.request(
     deep: {
       dutch_translations: {
         _filter: {
-          code: {
+          languages_code: {
             _eq: "nl-NL",
           },
         },

@@ -91,7 +91,7 @@ You can filter items with Many-to-One relations by specifying values of their re
 
 ::example
 
-For example, if you have an articles collection with a relational Many-to-One `author` field, you can filter articles based on the author's details—such as their `name`.
+For example, if you have an articles collection with a relational Many-to-One `author` field, you can filter articles based on the author's details, such as their `name`.
 ```json
 {
   "author": {
