@@ -80,7 +80,7 @@ function statusDotClass(code: string) {
 					</a>
 				</ProseH2>
 				<ApiCopyButton
-					:markdown="operation.markdown"
+					:markdown-url="operation.markdownUrl"
 					class="shrink-0"
 				/>
 			</div>
@@ -144,7 +144,6 @@ function statusDotClass(code: string) {
 					v-model="activeResponse"
 					variant="link"
 					:items="responseTabs"
-					:unmount-on-hide="false"
 				>
 					<template #default="{ item }">
 						<span class="inline-flex items-center gap-2 font-mono text-xs">

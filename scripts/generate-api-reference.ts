@@ -31,10 +31,14 @@ import { mediaTypeToExample } from '../app/utils/responseToExample.ts';
 import resolveOasRef from '../app/utils/resolveOasRef.ts';
 import { buildSchemaIndex, schemaAnchor, tagSchemaEntries, type TagWithSchemas } from '../app/utils/schemaIndex.ts';
 import schemaToTypescript from '../app/utils/schemaToTypescript.ts';
+import slugify from '../app/utils/slugify.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outputDir = join(root, 'app/generated/api-reference');
 const tagsDir = join(outputDir, 'tags');
+const markdownDir = join(root, 'public/api-md');
+const schemaIndex = buildSchemaIndex(openapi);
+const linkedSchemas = new Set(Object.keys(schemaIndex));
 
 const directusLight = JSON.parse(readFileSync(join(root, 'app/assets/shiki/directus-light.json'), 'utf8'));
 const directusDark = JSON.parse(readFileSync(join(root, 'app/assets/shiki/directus-dark.json'), 'utf8'));
@@ -102,7 +106,7 @@ function highlightedExample(example: unknown, contentType?: string): string | nu
 }
 
 function apiParameter(parameter: ParameterObject): ApiReferenceParameter {
-	const schema = parameter.schema ? flattenSchema(openapi, parameter.schema) : null;
+	const schema = parameter.schema ? flattenSchema(openapi, parameter.schema, { linkedSchemas }) : null;
 
 	return {
 		name: parameter.name,
@@ -135,7 +139,7 @@ function requestBodyData(operation: OperationObject): ApiReferenceOperation['req
 		description: requestBody.description,
 		required: requestBody.required,
 		contentType: media?.contentType,
-		schema: media?.media.schema ? flattenSchema(openapi, media.media.schema) : null,
+		schema: media?.media.schema ? flattenSchema(openapi, media.media.schema, { linkedSchemas }) : null,
 		example,
 		exampleHtml: highlightedExample(example, media?.contentType),
 	};
@@ -151,7 +155,7 @@ function responseData(operation: OperationObject): ApiReferenceResponse[] {
 			code,
 			description: response?.description,
 			contentType: media?.contentType,
-			schema: media?.media.schema ? flattenSchema(openapi, media.media.schema) : null,
+			schema: media?.media.schema ? flattenSchema(openapi, media.media.schema, { linkedSchemas }) : null,
 			example,
 			exampleHtml: highlightedExample(example, media?.contentType),
 		};
@@ -169,7 +173,10 @@ function derefedOperation(path: string, method: keyof PathItemObject, operation:
 	};
 }
 
-function apiOperation(operation: FlattenedOperationObject<DerefedOperationObject>): ApiReferenceOperation {
+function apiOperation(
+	operation: FlattenedOperationObject<DerefedOperationObject>,
+	markdownUrl: string,
+): ApiReferenceOperation {
 	type RawCodeSample = Omit<ApiReferenceCodeSample, 'html'>;
 	const codeSamples = (operation as OperationObject & { 'x-codeSamples'?: RawCodeSample[] })['x-codeSamples'];
 	const highlightedSamples = codeSamples?.map(sample => ({ ...sample, html: highlight(sample.source, sample.lang) }));
@@ -184,18 +191,13 @@ function apiOperation(operation: FlattenedOperationObject<DerefedOperationObject
 		requestBody: requestBodyData(operation),
 		responses,
 		restSampleHtml: highlight(`${operation.method.toUpperCase()} ${operation.path}`, 'http'),
-		markdown: operationToMarkdown(openapi, operation),
+		markdownUrl,
 		...(highlightedSamples?.length ? { 'x-codeSamples': highlightedSamples } : {}),
 	};
 }
 
-interface TagOperationEntry {
-	raw: FlattenedOperationObject<DerefedOperationObject>;
-	generated: ApiReferenceOperation;
-}
-
 function operationsByTag() {
-	const byTag = new Map<string, TagOperationEntry[]>();
+	const byTag = new Map<string, FlattenedOperationObject<DerefedOperationObject>[]>();
 
 	for (const [path, pathItemObject] of Object.entries(openapi.paths)) {
 		for (const method of METHODS) {
@@ -203,10 +205,9 @@ function operationsByTag() {
 			if (!operation) continue;
 
 			const raw = derefedOperation(path, method, operation);
-			const generated = apiOperation(raw);
 
 			for (const tag of operation.tags ?? []) {
-				byTag.set(tag, [...(byTag.get(tag) ?? []), { raw, generated }]);
+				byTag.set(tag, [...(byTag.get(tag) ?? []), raw]);
 			}
 		}
 	}
@@ -233,7 +234,7 @@ function schemaData(tag: TagWithSchemas): ApiReferenceSchemaEntry[] {
 			name: entry.name,
 			displayName: entry.displayName,
 			anchor: schemaAnchor(entry.name),
-			schema: flattenSchema(openapi, entry.schema),
+			schema: flattenSchema(openapi, entry.schema, { linkedSchemas }),
 			example,
 			exampleHtml: highlightedExample(example, 'application/json'),
 			typescript,
@@ -263,29 +264,66 @@ async function cleanOldTagFiles(validFiles: Set<string>) {
 
 async function main() {
 	await mkdir(tagsDir, { recursive: true });
+	await mkdir(markdownDir, { recursive: true });
 
 	const byTag = operationsByTag();
 	const validFiles = new Set<string>();
+	const validTagSlugs = new Set<string>();
 	const routes: string[] = [];
 
 	for (const tag of openapi.tags ?? []) {
-		const entries = byTag.get(tag.name);
-		if (!entries?.length) continue;
+		const rawOperations = byTag.get(tag.name);
+		if (!rawOperations?.length) continue;
 
 		const slug = tag.name.toLowerCase();
 		const fileName = `${slug}.ts`;
-		const rawOperations = entries.map(entry => entry.raw);
+		const tagMdDir = join(markdownDir, slug);
+		await mkdir(tagMdDir, { recursive: true });
+
+		const usedOpSlugs = new Set<string>();
+		const operations: ApiReferenceOperation[] = [];
+
+		for (const raw of rawOperations) {
+			const baseOpSlug = slugify(raw.summary ?? `${raw.method}-${raw.path}`);
+			let opSlug = baseOpSlug;
+			let suffix = 2;
+			while (usedOpSlugs.has(opSlug)) {
+				opSlug = `${baseOpSlug}-${suffix++}`;
+			}
+			usedOpSlugs.add(opSlug);
+
+			const opMarkdownUrl = `/api-md/${slug}/${opSlug}.md`;
+			operations.push(apiOperation(raw, opMarkdownUrl));
+			await writeIfChanged(
+				join(tagMdDir, `${opSlug}.md`),
+				operationToMarkdown(openapi, raw, linkedSchemas),
+			);
+		}
+
+		for (const file of await readdir(tagMdDir)) {
+			if (file.endsWith('.md') && !usedOpSlugs.has(file.slice(0, -3))) {
+				await rm(join(tagMdDir, file));
+			}
+		}
+
+		const tagMarkdownUrl = `/api-md/${slug}.md`;
+		await writeIfChanged(
+			join(markdownDir, `${slug}.md`),
+			tagToMarkdown(openapi, tag as TagWithSchemas, rawOperations, linkedSchemas),
+		);
+
 		const page: ApiReferenceTagPage = {
 			tag: {
 				name: tag.name,
 				description: tag.description ? normalizeApiMarkdown(tag.description) : undefined,
 			},
-			operations: entries.map(entry => entry.generated),
+			operations,
 			schemas: schemaData(tag as TagWithSchemas),
-			markdown: tagToMarkdown(openapi, tag as TagWithSchemas, rawOperations),
+			markdownUrl: tagMarkdownUrl,
 		};
 
 		validFiles.add(fileName);
+		validTagSlugs.add(slug);
 		routes.push(`/api/${slug}`);
 
 		await writeIfChanged(
@@ -296,9 +334,16 @@ async function main() {
 
 	await cleanOldTagFiles(validFiles);
 
+	for (const entry of await readdir(markdownDir)) {
+		const slug = entry.endsWith('.md') ? entry.slice(0, -3) : entry;
+		if (!validTagSlugs.has(slug)) {
+			await rm(join(markdownDir, entry), { recursive: true, force: true });
+		}
+	}
+
 	await writeIfChanged(
 		join(outputDir, 'meta.ts'),
-		`// Generated by scripts/generate-api-reference.ts\n\nexport const apiReferenceMeta = ${JSON.stringify({ version: openapi.info.version }, null, '\t')} as const;\n\nexport const apiReferenceNavigation = ${JSON.stringify(mapOasNavigation(openapi), null, '\t')} as const;\n\nexport const apiReferenceSchemaIndex = ${JSON.stringify(buildSchemaIndex(openapi), null, '\t')} as const;\n`,
+		`// Generated by scripts/generate-api-reference.ts\n\nexport const apiReferenceMeta = ${JSON.stringify({ version: openapi.info.version }, null, '\t')} as const;\n\nexport const apiReferenceNavigation = ${JSON.stringify(mapOasNavigation(openapi), null, '\t')} as const;\n\nexport const apiReferenceSchemaIndex = ${JSON.stringify(schemaIndex, null, '\t')} as const;\n`,
 	);
 
 	await writeIfChanged(

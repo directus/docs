@@ -98,7 +98,7 @@ export interface ApiReferenceOperation {
 	'responses': ApiReferenceResponse[];
 	// Shiki-highlighted HTML for the auto-generated REST sample (`METHOD /path`).
 	'restSampleHtml': string;
-	'markdown': string;
+	'markdownUrl': string;
 	'x-codeSamples'?: ApiReferenceCodeSample[];
 }
 
@@ -109,5 +109,5 @@ export interface ApiReferenceTagPage {
 	};
 	operations: ApiReferenceOperation[];
 	schemas: ApiReferenceSchemaEntry[];
-	markdown: string;
+	markdownUrl: string;
 }

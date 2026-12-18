@@ -1,18 +1,33 @@
 <script setup lang="ts">
 import { useClipboard } from '@vueuse/core';
+import { joinURL } from 'ufo';
 import { chatGptPromptUrl, claudePromptUrl } from '~/utils/agent-deeplinks';
 
 const props = defineProps<{
-	markdown: string;
+	markdownUrl: string;
 }>();
+
+const runtimeConfig = useRuntimeConfig();
+const resolvedUrl = computed(() => joinURL(runtimeConfig.app.baseURL || '/', props.markdownUrl));
+const cachedMarkdown = ref<string | null>(null);
+
+watch(() => props.markdownUrl, () => {
+	cachedMarkdown.value = null;
+});
 
 const { copy, copied } = useClipboard({ copiedDuring: 2000 });
 
+async function copyMarkdown() {
+	if (cachedMarkdown.value === null) {
+		const res = await fetch(resolvedUrl.value);
+		if (!res.ok) return;
+		cachedMarkdown.value = await res.text();
+	}
+	await copy(cachedMarkdown.value);
+}
+
 function viewAsMarkdown() {
-	const blob = new Blob([props.markdown], { type: 'text/markdown' });
-	const url = URL.createObjectURL(blob);
-	window.open(url, '_blank');
-	setTimeout(() => URL.revokeObjectURL(url), 60_000);
+	window.open(resolvedUrl.value, '_blank', 'noopener');
 }
 
 function currentPagePrompt() {
@@ -24,7 +39,7 @@ const items = computed(() => [
 		label: 'Copy as Markdown',
 		description: 'Copy this content as Markdown',
 		icon: copied.value ? 'i-material-symbols-check' : 'i-material-symbols-content-copy-outline',
-		onSelect: () => copy(props.markdown),
+		onSelect: copyMarkdown,
 	},
 	{
 		label: 'View as Markdown',
@@ -53,7 +68,7 @@ const items = computed(() => [
 			color="neutral"
 			size="sm"
 			variant="soft"
-			@click="copy(props.markdown)"
+			@click="copyMarkdown"
 		/>
 		<UDropdownMenu
 			:items="items"

@@ -86,16 +86,11 @@ const { copy, copied } = useClipboard({ copiedDuring: 2000 });
 				/>
 			</div>
 		</div>
-		<template
-			v-for="response of examples"
-			:key="response.code"
-		>
-			<div
-				v-show="active === response.code"
-				class="api-response-pre"
-				v-html="response.exampleHtml"
-			/>
-		</template>
+		<div
+			v-if="activeExample"
+			class="api-response-pre"
+			v-html="activeExample.exampleHtml"
+		/>
 	</div>
 </template>
 

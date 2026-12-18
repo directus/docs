@@ -111,16 +111,11 @@ const { copy, copied } = useClipboard({ copiedDuring: 2000 });
 				/>
 			</div>
 		</div>
-		<template
-			v-for="sample of samples"
-			:key="sample.label"
-		>
-			<div
-				v-show="active === (sample.libraryValue ?? sample.label)"
-				class="api-request-pre"
-				v-html="sample.html"
-			/>
-		</template>
+		<div
+			v-if="activeSample"
+			class="api-request-pre"
+			v-html="activeSample.html"
+		/>
 	</div>
 </template>
 

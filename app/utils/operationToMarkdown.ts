@@ -87,6 +87,7 @@ function preferredMedia(content: RequestBodyObject['content'] | ResponseObject['
 export function operationToMarkdown(
 	openapi: OpenAPIObject,
 	operation: FlattenedOperationObject<DerefedOperationObject>,
+	linkedSchemas?: ReadonlySet<string>,
 ): string {
 	const parts: string[] = [];
 
@@ -126,7 +127,7 @@ export function operationToMarkdown(
 		: operation.requestBody as RequestBodyObject | undefined;
 	const requestSchema = preferredMedia(requestBody?.content)?.schema;
 	if (requestSchema) {
-		const flattened = flattenSchema(openapi, requestSchema);
+		const flattened = flattenSchema(openapi, requestSchema, { linkedSchemas });
 		if (flattened) {
 			parts.push('### Request Body', '');
 			if (requestBody?.description) parts.push(normalizeApiMarkdown(requestBody.description).trim(), '');
@@ -148,7 +149,7 @@ export function operationToMarkdown(
 			const jsonMedia = response?.content?.['application/json'];
 			const schema = jsonMedia?.schema;
 			if (schema) {
-				const flattened = flattenSchema(openapi, schema);
+				const flattened = flattenSchema(openapi, schema, { linkedSchemas });
 				if (flattened) {
 					for (const item of flattened.children ?? [flattened]) parts.push(renderParam(item));
 					parts.push('');
@@ -171,6 +172,7 @@ export function tagToMarkdown(
 	openapi: OpenAPIObject,
 	tag: TagWithSchemas,
 	operations: FlattenedOperationObject<DerefedOperationObject>[],
+	linkedSchemas?: ReadonlySet<string>,
 ): string {
 	const parts: string[] = [`# ${tag.name}`, ''];
 	if (tag.description) parts.push(normalizeApiMarkdown(tag.description).trim(), '');
@@ -184,7 +186,7 @@ export function tagToMarkdown(
 			continue;
 		}
 
-		const flattened = flattenSchema(openapi, entry.schema);
+		const flattened = flattenSchema(openapi, entry.schema, { linkedSchemas });
 		if (flattened?.children) {
 			for (const item of flattened.children) parts.push(renderParam(item));
 			parts.push('');
@@ -196,7 +198,7 @@ export function tagToMarkdown(
 		}
 	}
 
-	for (const operation of operations) parts.push(operationToMarkdown(openapi, operation), '');
+	for (const operation of operations) parts.push(operationToMarkdown(openapi, operation, linkedSchemas), '');
 
 	return `${parts.join('\n').trim()}\n`;
 }
