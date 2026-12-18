@@ -1,30 +1,24 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { joinURL } from 'ufo';
 
 const props = defineProps<{
 	value: string;
 }>();
 
-const runtimeConfig = useRuntimeConfig();
-const baseURL = computed(() => runtimeConfig.app.baseURL || '/');
-
-// Only spin up <MDC> for block markdown (code fences, headings, lists, tables,
-// blockquotes, or non-<br> HTML tags). Everything else renders via a fast pure
+// Only spin up <MDC> for block markdown, links (so ProseA styling + baseURL
+// apply), or non-<br> HTML tags. Everything else renders via a fast pure
 // inline pass so the API reference avoids hundreds of MDC parser instances.
 const needsMdc = computed(() => {
 	const value = props.value;
-	if (value.includes('```') || value.includes('|')) return true;
+	if (value.includes('```') || value.includes('|') || value.includes('](')) return true;
 	if (/^(?:#{1,6}\s|[-*+]\s|\d+\.\s|>\s)/m.test(value)) return true;
-	// Route links with nested inline formatting (e.g. [`code`](/...) or [**bold**](/...)) to MDC.
-	if (/\[[^\]]*[`*_][^\]]*\]\(/.test(value)) return true;
 	const withoutCodeAndBr = value
 		.replace(/`[^`]+`/g, '')
 		.replace(/<br\s*\/?>/gi, '');
 	return /<[a-z/!]/i.test(withoutCodeAndBr);
 });
 
-const hasInlineMarkup = computed(() => /[`*_[\n]|<br\s*\/?>/i.test(props.value));
+const hasInlineMarkup = computed(() => /[`*_\n]|<br\s*\/?>/i.test(props.value));
 
 function escapeHtml(value: string) {
 	return value
@@ -33,13 +27,6 @@ function escapeHtml(value: string) {
 		.replace(/>/g, '&gt;')
 		.replace(/"/g, '&quot;')
 		.replace(/'/g, '&#39;');
-}
-
-function resolveHref(href: string): string {
-	if (!href.startsWith('/') || href.startsWith('//')) return href;
-	const base = baseURL.value;
-	if (base === '/' || href.startsWith(base)) return href;
-	return joinURL(base, href);
 }
 
 function renderInline(value: string): string {
@@ -52,10 +39,7 @@ function renderInline(value: string): string {
 
 	let out = value
 		.replace(/`([^`]+)`/g, (_, code) => stash(`<code>${escapeHtml(code)}</code>`))
-		.replace(/<br\s*\/?>/gi, () => stash('<br>'))
-		.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) =>
-			stash(`<a href="${escapeHtml(resolveHref(href))}">${escapeHtml(label)}</a>`),
-		);
+		.replace(/<br\s*\/?>/gi, () => stash('<br>'));
 
 	out = escapeHtml(out)
 		.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
