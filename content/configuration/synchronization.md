@@ -26,6 +26,23 @@ Redis is a critical component for Directus in multi-container deployments. It en
 | `REDIS_USERNAME` | Username for the Redis instance.                                                                            |               |
 | `REDIS_PASSWORD` | Password for the Redis instance.                                                                            |               |
 
+### Advanced Connection Options
+
+Directus connects to Redis with [ioredis](https://github.com/redis/ioredis). When `REDIS` is unset, Directus converts `REDIS_*` connection options to camelCase and passes them to ioredis (for example, `REDIS_CONNECT_TIMEOUT` becomes `connectTimeout`). Variables ending in `_NAMESPACE` are excluded. See the [ioredis options](https://redis.github.io/ioredis/interfaces/CommonRedisOptions.html) for the full list.
+
+When `REDIS` is set, the connection string takes precedence over separate connection options, so pass options as query parameters on the connection string instead. `REDIS_ENABLED` still controls whether Directus considers Redis available.
+
+For example, to connect to a Redis host that is only reachable over IPv6, set the IP family to `6`:
+
+```ini
+# Using separate variables
+REDIS_HOST="redis.internal"
+REDIS_FAMILY=6
+
+# Or using a connection string
+REDIS="redis://redis.internal:6379?family=6"
+```
+
 ### Redis Namespaces
 
 When running multiple Directus instances against a single Redis server, configure unique namespace values per instance to avoid key collisions.
