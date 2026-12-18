@@ -151,6 +151,18 @@ the storage driver(s) being used.
 
 ::
 
+::callout{icon="i-lucide-info"}
+**Cross-Origin File ID Access**
+
+The final TUS upload response returns the created file's ID in the `Directus-File-Id` header. When uploading from a browser on a different origin than Directus, add `Directus-File-Id` to [`CORS_EXPOSED_HEADERS`](/configuration/security-limits#cors) alongside the default `Content-Range` header so client code can read it:
+
+```env
+CORS_EXPOSED_HEADERS="Content-Range,Directus-File-Id"
+```
+
+`CORS_EXPOSED_HEADERS` applies across all CORS responses and exposes those headers to any origin allowed by `CORS_ORIGIN`. Keep `CORS_ORIGIN` restricted to trusted origins.
+::
+
 ## Assets
 
 | Variable                                      | Description                                                                                                                          | Default Value |
