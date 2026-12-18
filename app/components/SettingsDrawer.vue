@@ -63,7 +63,7 @@ const selectedUseCase = computed({
 		@update:open="(value) => { if (!value) emit('close'); }"
 	>
 		<template #header>
-			<div class="flex items-start justify-between">
+			<div class="flex items-start justify-between w-full">
 				<div>
 					<h2 class="text-base font-semibold text-highlighted">
 						Personalize
