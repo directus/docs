@@ -9,8 +9,9 @@ defineProps<{
 <template>
 	<ProseField
 		:key="param.name"
-		:name="param.name || `[${param.type}]`"
+		:name="param.name || (param.type ? `[${param.type}]` : 'any')"
 		:type="param.type"
+		:required="param.required"
 		:ui="{
 			root: 'mb-0',
 			description: 'mt-2',
@@ -32,7 +33,7 @@ defineProps<{
 			/>
 		</ProseCollapsible>
 
-		<ProseCollapsible v-else-if="'children' in param">
+		<ProseCollapsible v-else-if="param.children?.length">
 			<ApiParams
 				v-for="child of param.children"
 				:key="child.name"

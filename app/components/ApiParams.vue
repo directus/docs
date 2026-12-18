@@ -16,7 +16,7 @@ withDefaults(defineProps<{
 			:params="param.anyOf"
 		/>
 
-		<template v-else-if="param.type === 'object' && param.children">
+		<template v-else-if="param.type === 'object' && param.children?.length">
 			<ApiParamsField
 				v-for="child of param.children"
 				:key="child.name"
