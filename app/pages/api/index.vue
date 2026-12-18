@@ -15,17 +15,30 @@ if (!page.value) {
 
 <template>
 	<UPage>
+		<ApiMobileMenu />
 		<UPageHeader
 			:title="page!.title"
 			:description="page!.description"
 			:ui="{ title: 'title', headline: 'headline' }"
 		>
 			<template #headline>
-				For Directus v{{ apiReferenceMeta.version }}+
+				<div class="space-y-2">
+					<UBreadcrumb
+						:items="[
+							{ 'icon': 'i-lucide-house', 'to': '/', 'aria-label': 'Home' },
+							{ label: 'API Reference' },
+						]"
+					>
+						<template #separator>
+							<span class="mx-2 text-muted">/</span>
+						</template>
+					</UBreadcrumb>
+					<p>For Directus v{{ apiReferenceMeta.version }}+</p>
+				</div>
 			</template>
 		</UPageHeader>
 		<UPageBody prose>
-			<ContentRenderer
+			<LazyContentRenderer
 				v-if="page!.body"
 				:value="page!"
 			/>

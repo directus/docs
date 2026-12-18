@@ -1,4 +1,5 @@
 import type { ContentNavigationItem } from '@nuxt/content';
+import { apiReferenceNavigation } from '~/generated/api-reference/meta';
 import {
 	docsGroups,
 	docsSections,
@@ -70,9 +71,17 @@ export function useSectionNavigation(options: { immediate?: boolean } = {}) {
 			: topLevel;
 	};
 
+	const apiNavigation = apiReferenceNavigation as unknown as ContentNavigationItem[];
+
 	const sectionNavigation = computed<ContentNavigationItem[]>(() => {
 		const section = currentSection.value;
 		if (!section) return [];
+		if (section.id === 'api') {
+			return apiNavigation.map(item => ({
+				...item,
+				children: item.children?.map(collapseDescendants),
+			}));
+		}
 
 		const topLevel = getSectionTopLevel(section);
 

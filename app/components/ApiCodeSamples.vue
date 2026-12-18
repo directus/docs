@@ -79,31 +79,37 @@ const activeSample = computed(() =>
 	samples.value.find(s => (s.libraryValue ?? s.label) === active.value),
 );
 
+const activeIcon = computed(() => items.value.find(i => i.value === active.value)?.icon);
+
 const { copy, copied } = useClipboard({ copiedDuring: 2000 });
 </script>
 
 <template>
 	<div class="dark border border-default rounded-md overflow-hidden bg-default">
-		<div class="flex items-center justify-between gap-2 pr-2 border-b border-default bg-elevated">
-			<UTabs
-				v-model="active"
-				:items="items"
-				variant="link"
-				color="primary"
-				size="sm"
-				:content="false"
-				class="min-w-0 grow"
-				:ui="{ list: 'border-b-0 px-3', trigger: 'text-xs' }"
-			/>
-			<UButton
-				:icon="copied ? 'i-material-symbols-check' : 'i-material-symbols-content-copy-outline'"
-				color="neutral"
-				variant="ghost"
-				size="xs"
-				:aria-label="copied ? 'Copied' : 'Copy code'"
-				class="shrink-0"
-				@click="copy(activeSample?.source ?? '')"
-			/>
+		<div class="flex items-center gap-3 px-3 py-2 border-b border-default bg-elevated">
+			<div class="flex flex-1 items-center gap-2 font-mono text-xs min-w-0">
+				<span :class="['method', method.toLowerCase()]">{{ method.toUpperCase() }}</span>
+				<span class="text-muted truncate">{{ path }}</span>
+			</div>
+			<div class="flex shrink-0 items-center gap-2">
+				<USelect
+					v-model="active"
+					:items="items"
+					:icon="activeIcon"
+					size="xs"
+					variant="ghost"
+					class="shrink-0 lib-select"
+				/>
+				<UButton
+					:icon="copied ? 'i-material-symbols-check' : 'i-material-symbols-content-copy-outline'"
+					color="neutral"
+					variant="ghost"
+					size="xs"
+					:aria-label="copied ? 'Copied' : 'Copy code'"
+					class="shrink-0"
+					@click="copy(activeSample?.source ?? '')"
+				/>
+			</div>
 		</div>
 		<template v-for="sample of samples" :key="sample.label">
 			<div
@@ -115,7 +121,24 @@ const { copy, copied } = useClipboard({ copiedDuring: 2000 });
 	</div>
 </template>
 
+<style scoped>
+.lib-select :deep(button > [data-slot="leading"]) {
+	margin-left: auto;
+}
+</style>
+
 <style>
+.method {
+	font-weight: 600;
+}
+.method.get { color: var(--color-success); }
+.method.post { color: var(--color-primary); }
+.method.put { color: var(--color-warning); }
+.method.patch { color: var(--color-warning); }
+.method.delete { color: var(--color-error); }
+.method.options { color: var(--color-info); }
+.method.head { color: var(--color-info); }
+
 /* The code region scrolls on its own if content can't fit, so an overflowing
    sample never widens the panel, pushes the copy button away, or grows the page
    taller than the viewport. The background lives here (not on the pre) so it
