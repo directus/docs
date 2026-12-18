@@ -10,8 +10,6 @@ Most Directus API endpoints can use global query parameters to alter the data th
 
 Specify which fields are returned. This parameter also supports dot notation to request nested relational fields, and wildcards (\*) to include all fields at a specific depth.
 
-<!-- TODO: Write equivalent GraphQL example -->
-
 ::code-group
 
 ```http [REST]
@@ -20,7 +18,15 @@ GET /items/posts
 ```
 
 ```graphql [GraphQL]
-Use native GraphQL queries.
+query {
+  posts {
+    first_name
+    last_name
+    avatar {
+      description
+    }
+  }
+}
 ```
 
 ```json [SDK]
@@ -79,8 +85,6 @@ GET /items/posts
 ```
 
 ```graphql [GraphQL]
-# Use can use native GraphQL Union types.
-
 query {
   posts {
     sections {
@@ -129,7 +133,7 @@ const result = await directus.request(
 
 ## Filter
 
-Specify which items are returned based on the result of a [filter rule](/guides/connect/filter-rules).
+Specify which items are returned based on the result of a [filter rule](/api/filter-rules).
 
 ::code-group
 
@@ -204,9 +208,7 @@ const result = await directus.request(
 
 ## Sort
 
-:video-embed{video-id="74a53f16-9a2b-42de-bca2-5de319565462"}
-
-What fields to sort results by. Sorting defaults to ascending, but appending a `-` will reverse this. Fields are prioritized by the order in the parameter. The dot notation is used to sort with values of related fields.
+What fields to sort results by. Sorting defaults to ascending, but prefixing a field with `-` will reverse this. Fields are prioritized by the order in the parameter. The dot notation is used to sort with values of related fields.
 
 ::code-group
 
@@ -309,7 +311,7 @@ const result = await directus.request(
 
 ## Page
 
-An alternative to `offset`. Returned values are the value of `limit` multiplied by `page`. The first page is `1`.
+An alternative to `offset`. Computes an offset of `limit * (page - 1)`. The first page is `1`.
 
 ::code-group
 
@@ -488,7 +490,6 @@ GET /items/posts
 ```
 
 ```graphql [GraphQL]
-# Natively supported by GraphQL.
 query {
   posts {
     translations(filter: { languages_code: { code: { _eq: "en-US" } } }) {
@@ -529,7 +530,7 @@ Only get 3 related posts, with only the top rated comment nested:
     "related_posts": {
       "_limit": 3,
       "comments": {
-        "_sort": "rating",
+        "_sort": "-rating",
         "_limit": 1
       }
     }
@@ -549,14 +550,13 @@ Rename fields for this request, and fetch the same nested data set multiple time
 GET /items/posts
 	?alias[all_translations]=translations
 	&alias[dutch_translations]=translations
-	&deep[dutch_translations][_filter][code][_eq]=nl-NL
+	&deep[dutch_translations][_filter][languages_code][_eq]=nl-NL
 ```
 
 ```graphql [GraphQL]
-# Natively supported by GraphQL.
 query {
   posts {
-    dutch_translations: translations(filter: { code: { _eq: "nl-NL" } }) {
+    dutch_translations: translations(filter: { languages_code: { code: { _eq: "nl-NL" } } }) {
       id
     }
 
@@ -569,9 +569,7 @@ query {
 
 ```js [SDK]
 import { createDirectus, rest, readItems } from "@directus/sdk";
-const directus = createDirectus("https://directus.example.com")
-  .with(staticToken())
-  .with(rest());
+const directus = createDirectus("https://directus.example.com").with(rest());
 
 const result = await directus.request(
   readItems("posts", {
@@ -582,7 +580,7 @@ const result = await directus.request(
     deep: {
       dutch_translations: {
         _filter: {
-          code: {
+          languages_code: {
             _eq: "nl-NL",
           },
         },
@@ -678,7 +676,7 @@ To read related records that already existed, request nested fields, for example
 
 ## VersionRaw
 
-Specifies to return relational delta changes as a [detailed output](/guides/connect/relations#creating-updating-deleting) on a version record. Applies only to single item retrieval.
+Specifies to return relational delta changes as a [detailed output](/guides/connect/relations#change-part-of-a-large-list) on a version record. Applies only to single item retrieval.
 
 ::code-group
 
