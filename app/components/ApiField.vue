@@ -9,7 +9,7 @@ const props = withDefaults(defineProps<{
 });
 
 function isRenderable(param: FlattenedParam): boolean {
-	if (param.name || param.description) return true;
+	if (param.name || param.description || param.type || param.objectRef || param.itemsRef) return true;
 	if (param.anyOf?.length) return true;
 	if (param.children?.length) return param.children.some(isRenderable);
 	return false;
@@ -38,11 +38,12 @@ const enumDisplay = computed(() => {
 <template>
 	<div class="py-3 last:pb-0 text-xs">
 		<div
-			v-if="param.name"
+			v-if="param.name || hasTypeLabel"
 			class="flex items-center gap-2 font-mono text-xs"
 		>
 			<component
 				:is="param.deprecated ? 's' : 'span'"
+				v-if="param.name"
 				class="font-semibold text-primary"
 			>
 				{{ param.name }}

@@ -12,9 +12,9 @@ export interface SchemaLink {
 
 export type TagWithSchemas = NonNullable<OpenAPIObject['tags']>[number] & { 'x-schemas'?: string[] };
 
-export type TagSchemaEntry =
-	| { name: string; displayName: string; schema: SchemaObject; alias?: undefined; aliasDisplayName?: undefined }
-	| { name: string; displayName: string; alias: string; aliasDisplayName: string; schema?: undefined };
+export type TagSchemaEntry
+	= | { name: string; displayName: string; schema: SchemaObject; alias?: undefined; aliasDisplayName?: undefined }
+		| { name: string; displayName: string; alias: string; aliasDisplayName: string; schema?: undefined };
 
 export function schemaAnchor(name: string): string {
 	return `the-${slugify(name)}-schema`;
@@ -30,18 +30,18 @@ export function buildSchemaIndex(spec: OpenAPIObject): Record<string, SchemaLink
 	const index: Record<string, SchemaLink> = {};
 
 	for (const tag of spec.tags ?? []) {
-		const xSchemas = (tag as TagWithSchemas)['x-schemas'];
-		const names = xSchemas?.length
-			? xSchemas
-			: (spec.components?.schemas?.[tag.name] ? [tag.name] : []);
-		if (names.length === 0) continue;
+		const entries = tagSchemaEntries(spec, tag as TagWithSchemas);
+		if (entries.length === 0) continue;
 
 		const tagSlug = tag.name.toLowerCase();
-		for (const name of names) {
-			index[name] = {
-				schemaName: name,
-				displayName: schemaDisplayName(spec, name),
-				schemaSlug: slugify(name),
+		for (const entry of entries) {
+			const existing = index[entry.name];
+			const isPrimaryOwner = entry.name === tag.name;
+			if (existing && !isPrimaryOwner) continue;
+			index[entry.name] = {
+				schemaName: entry.name,
+				displayName: entry.displayName,
+				schemaSlug: slugify(entry.name),
 				tagName: tag.name,
 				tagSlug,
 			};

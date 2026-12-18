@@ -62,8 +62,8 @@ export interface ApiReferenceResponse {
 	exampleHtml?: string | null;
 }
 
-export type ApiReferenceSchemaEntry =
-	| {
+export type ApiReferenceSchemaEntry
+	= | {
 		name: string;
 		displayName: string;
 		anchor: string;
@@ -89,19 +89,16 @@ export type ApiReferenceSchemaEntry =
 	};
 
 export interface ApiReferenceOperation {
-	method: string;
-	path: string;
-	summary?: string;
-	description?: string;
-	parameters: ApiReferenceParameter[];
-	requestBody: ApiReferenceRequestBody | null;
-	responses: ApiReferenceResponse[];
-	responseExample: unknown | null;
-	// Shiki-highlighted HTML for the response example, precomputed at build time.
-	responseExampleHtml: string | null;
+	'method': string;
+	'path': string;
+	'summary'?: string;
+	'description'?: string;
+	'parameters': ApiReferenceParameter[];
+	'requestBody': ApiReferenceRequestBody | null;
+	'responses': ApiReferenceResponse[];
 	// Shiki-highlighted HTML for the auto-generated REST sample (`METHOD /path`).
-	restSampleHtml: string;
-	markdown: string;
+	'restSampleHtml': string;
+	'markdown': string;
 	'x-codeSamples'?: ApiReferenceCodeSample[];
 }
 

@@ -1,4 +1,4 @@
-import type { OpenAPIObject, OperationObject, ParameterObject, RequestBodyObject, ResponseObject, SchemaObject } from 'openapi3-ts/oas30';
+import type { MediaTypeObject, OpenAPIObject, ParameterObject, RequestBodyObject, ResponseObject, SchemaObject } from 'openapi3-ts/oas30';
 import type { DerefedOperationObject, FlattenedOperationObject, FlattenedParam } from '../types.ts';
 import flattenSchema from './flattenSchema.ts';
 import { mediaTypeToExample } from './responseToExample.ts';
@@ -43,7 +43,8 @@ function renderParam(param: FlattenedParam, indent = 0): string {
 	const pad = '  '.repeat(indent);
 	const name = param.name ?? `[${param.type ?? 'unknown'}]`;
 	const typeLabel = renderParamType(param);
-	const head = `${pad}- \`${name}\`${typeLabel ? ` (${typeLabel})` : ''}`;
+	const required = param.required ? ' **required**' : '';
+	const head = `${pad}- \`${name}\`${typeLabel ? ` (${typeLabel})` : ''}${required}`;
 	const desc = param.description ? ` - ${param.description.replace(/\n+/g, ' ').trim()}` : '';
 	const lines = [`${head}${desc}`];
 
@@ -71,6 +72,16 @@ function codeSamples(operation: FlattenedOperationObject): string[] {
 	}
 
 	return parts;
+}
+
+function preferredMedia(content: RequestBodyObject['content'] | ResponseObject['content'] | undefined): MediaTypeObject | null {
+	if (!content) return null;
+	const contentType = content['application/json']
+		? 'application/json'
+		: content['application/text']
+			? 'application/text'
+			: Object.keys(content)[0];
+	return contentType ? (content[contentType] ?? null) : null;
 }
 
 export function operationToMarkdown(
@@ -113,7 +124,7 @@ export function operationToMarkdown(
 	const requestBody = operation.requestBody && '$ref' in operation.requestBody
 		? resolveOasRef<RequestBodyObject>(openapi, operation.requestBody.$ref)
 		: operation.requestBody as RequestBodyObject | undefined;
-	const requestSchema = requestBody?.content?.['application/json']?.schema;
+	const requestSchema = preferredMedia(requestBody?.content)?.schema;
 	if (requestSchema) {
 		const flattened = flattenSchema(openapi, requestSchema);
 		if (flattened) {

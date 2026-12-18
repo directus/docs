@@ -6,7 +6,6 @@ import { spec as openapi } from '@directus/openapi';
 import { createHighlighter } from 'shiki';
 import type {
 	MediaTypeObject,
-	OpenAPIObject,
 	OperationObject,
 	ParameterObject,
 	PathItemObject,
@@ -113,14 +112,14 @@ function apiParameter(parameter: ParameterObject): ApiReferenceParameter {
 		description: parameter.description,
 		schema: schema
 			? {
-				type: schema.type,
-				format: schema.format,
-				enum: schema.enum,
-				example: schema.example,
-				objectRef: schema.objectRef,
-				itemsRef: schema.itemsRef,
-				itemsType: schema.itemsType,
-			}
+					type: schema.type,
+					format: schema.format,
+					enum: schema.enum,
+					example: schema.example,
+					objectRef: schema.objectRef,
+					itemsRef: schema.itemsRef,
+					itemsType: schema.itemsType,
+				}
 			: undefined,
 	};
 }
@@ -175,9 +174,6 @@ function apiOperation(operation: FlattenedOperationObject<DerefedOperationObject
 	const codeSamples = (operation as OperationObject & { 'x-codeSamples'?: RawCodeSample[] })['x-codeSamples'];
 	const highlightedSamples = codeSamples?.map(sample => ({ ...sample, html: highlight(sample.source, sample.lang) }));
 	const responses = responseData(operation);
-	const responseExample = responses.find(response => response.code === '200')?.example
-		?? responses.find(response => response.example !== null && response.example !== undefined)?.example
-		?? null;
 
 	return {
 		method: operation.method,
@@ -187,8 +183,6 @@ function apiOperation(operation: FlattenedOperationObject<DerefedOperationObject
 		parameters: operation.parameters.map(apiParameter),
 		requestBody: requestBodyData(operation),
 		responses,
-		responseExample,
-		responseExampleHtml: highlightedExample(responseExample, 'application/json'),
 		restSampleHtml: highlight(`${operation.method.toUpperCase()} ${operation.path}`, 'http'),
 		markdown: operationToMarkdown(openapi, operation),
 		...(highlightedSamples?.length ? { 'x-codeSamples': highlightedSamples } : {}),

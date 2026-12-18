@@ -164,21 +164,25 @@ GET /items/posts
 ```
 
 ```js [SDK]
-import { createDirectus, rest, readItems } from '@directus/sdk';
+import { createDirectus, rest, aggregate } from '@directus/sdk';
 const directus = createDirectus('https://directus.example.com').with(rest());
 
-const result = await directus.request(
-	readItems('posts', {
-		limit: 25,
-		page: 2,
-		filter: { status: { _eq: 'published' } },
-		meta: '*',
-	})
+const total = await directus.request(
+	aggregate('posts', {
+		aggregate: { count: '*' },
+	}),
+);
+
+const matching = await directus.request(
+	aggregate('posts', {
+		aggregate: { count: '*' },
+		query: { filter: { status: { _eq: 'published' } } },
+	}),
 );
 ```
 ::
 
-REST responses include a `meta` object alongside `data`:
+GraphQL does not support `meta`, and the SDK unwraps REST responses to return only `data`, so use `aggregate` queries for counts in the SDK. REST responses include a `meta` object alongside `data`:
 
 ```json
 {

@@ -12,7 +12,7 @@ const props = withDefaults(defineProps<{
 });
 
 function isRenderable(param: FlattenedParam): boolean {
-	if (param.name || param.description) return true;
+	if (param.name || param.description || param.type || param.objectRef || param.itemsRef) return true;
 	if (param.anyOf?.length) return true;
 	if (param.children?.length) return param.children.some(isRenderable);
 	return false;
@@ -31,10 +31,14 @@ function flatten(params: FlattenedParam[]): FlattenedParam[] {
 	return out;
 }
 
+const anyOfOptions = computed<FlattenedParam[]>(() => {
+	if (props.params || !props.param?.anyOf?.length) return [];
+	return props.param.anyOf.filter(isRenderable);
+});
+
 const list = computed<FlattenedParam[]>(() => {
 	if (props.params) return flatten(props.params);
-	if (!props.param) return [];
-	if (props.param.anyOf?.length) return flatten(props.param.anyOf);
+	if (!props.param || anyOfOptions.value.length > 0) return [];
 	if ((props.param.type === 'object' || props.param.type === 'array') && props.param.children) {
 		return flatten(props.param.children);
 	}
@@ -43,8 +47,13 @@ const list = computed<FlattenedParam[]>(() => {
 </script>
 
 <template>
+	<ApiParamsAnyOf
+		v-if="anyOfOptions.length > 0"
+		:params="anyOfOptions"
+		:depth="depth"
+	/>
 	<div
-		v-if="list.length > 0"
+		v-else-if="list.length > 0"
 		class="divide-y divide-default"
 	>
 		<ApiField

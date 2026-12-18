@@ -24,17 +24,18 @@ const items = computed(() =>
 );
 
 watch(examples, (next) => {
-	if (!next.some(response => response.code === active.value) && next[0]) {
+	if (!active.value && next[0]) {
 		active.value = next[0].code;
 	}
 }, { immediate: true });
 
 const activeExample = computed(() =>
-	examples.value.find(response => response.code === active.value) ?? examples.value[0],
+	examples.value.find(response => response.code === active.value) ?? null,
 );
 
 const copyText = computed(() => {
 	const source = activeExample.value?.example;
+	if (source === undefined || source === null) return '';
 	return typeof source === 'string' ? source : JSON.stringify(source, null, 2);
 });
 
@@ -43,7 +44,7 @@ const { copy, copied } = useClipboard({ copiedDuring: 2000 });
 
 <template>
 	<div
-		v-if="examples.length > 0"
+		v-if="activeExample"
 		class="border border-default rounded-md overflow-hidden bg-default"
 	>
 		<div class="flex items-center gap-3 px-3 py-2 border-b border-default bg-elevated">
@@ -135,8 +136,8 @@ const { copy, copied } = useClipboard({ copiedDuring: 2000 });
 	line-height: 1.5;
 	background-color: transparent !important;
 	/* Reflow long lines at whitespace so they wrap instead of scrolling, but
-	   never split inside a token. A single token too wide to fit scrolls
-	   horizontally (via the wrapper's overflow) rather than breaking mid-word. */
+	never split inside a token. A single token too wide to fit scrolls
+	horizontally (via the wrapper's overflow) rather than breaking mid-word. */
 	white-space: pre-wrap;
 	overflow-wrap: normal;
 	word-break: normal;

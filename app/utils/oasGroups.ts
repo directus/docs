@@ -1,8 +1,8 @@
 import type { OpenAPIObject } from 'openapi3-ts/oas30';
 
-export type OasGroupItem =
-	| { type: 'tag'; tag: string }
-	| { type: 'page'; title: string; to: string };
+export type OasGroupItem
+	= | { type: 'tag'; tag: string }
+		| { type: 'page'; title: string; to: string };
 
 export interface OasGroup {
 	label: string | null;
@@ -16,18 +16,18 @@ interface XTagGroup {
 }
 
 const groupIcons: Record<string, string> = {
-	Data: 'i-ph-magnifying-glass',
-	Files: 'i-ph-folder',
-	Authentication: 'i-ph-user-circle',
+	'Data': 'i-ph-magnifying-glass',
+	'Files': 'i-ph-folder',
+	'Authentication': 'i-ph-user-circle',
 	'Data Model': 'i-ph-database',
-	Permissions: 'i-ph-lock-key',
-	Flows: 'i-ph-flow-arrow',
-	Insights: 'i-ph-chart-bar',
-	Activity: 'i-ph-activity',
-	AI: 'i-ph-sparkle',
-	Deployments: 'i-ph-rocket-launch',
-	Config: 'i-ph-gear',
-	System: 'i-ph-hard-drives',
+	'Permissions': 'i-ph-lock-key',
+	'Flows': 'i-ph-flow-arrow',
+	'Insights': 'i-ph-chart-bar',
+	'Activity': 'i-ph-activity',
+	'AI': 'i-ph-sparkle',
+	'Deployments': 'i-ph-rocket-launch',
+	'Config': 'i-ph-gear',
+	'System': 'i-ph-hard-drives',
 };
 
 const staticTopPages: OasGroupItem[] = [

@@ -31,7 +31,8 @@ function basePathOf(item: { path?: string; to?: string }) {
 }
 
 const activeTagKey = computed(() => {
-	const tag = oasNavigation.find(item => item.children?.length && basePathOf(item) === route.path);
+	const currentPath = route.path.replace(/\/$/, '');
+	const tag = oasNavigation.find(item => item.children?.length && basePathOf(item) === currentPath);
 	return tag ? (tag.to ?? tag.path) : null;
 });
 

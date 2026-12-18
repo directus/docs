@@ -62,8 +62,8 @@ export function useSectionNavigation(options: { immediate?: boolean } = {}) {
 	const getSectionTopLevel = (section: DocsSection) => {
 		const topLevel = section.id === 'deploy'
 			? section.prefixes
-				.map(findRoot)
-				.filter((item): item is ContentNavigationItem => item !== null)
+					.map(findRoot)
+					.filter((item): item is ContentNavigationItem => item !== null)
 			: findRoot(section.prefixes[0]!)?.children ?? [];
 
 		return section.id === 'releases'

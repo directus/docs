@@ -10,8 +10,6 @@ Most Directus API endpoints can use global query parameters to alter the data th
 
 Specify which fields are returned. This parameter also supports dot notation to request nested relational fields, and wildcards (*) to include all fields at a specific depth.
 
-<!-- TODO: Write equivalent GraphQL example -->
-
 ::code-group
 ```http [REST]
 GET /items/posts
@@ -19,7 +17,15 @@ GET /items/posts
 ```
 
 ```graphql [GraphQL]
-Use native GraphQL queries.
+query {
+	posts {
+		first_name
+		last_name
+		avatar {
+			description
+		}
+	}
+}
 ```
 
 ```json [SDK]
@@ -64,8 +70,6 @@ In an `posts` collection there is a Many to Any field called `sections` that poi
 	```
 
   ```graphql [GraphQL]
-	# Use can use native GraphQL Union types.
-
 	query {
 		posts {
 			sections {
@@ -120,8 +124,6 @@ Specify which items are returned based on the result of a [filter rule](/guides/
 ::code-group
 
 ```http [REST]
-// There are two available syntax:
-
 GET /items/posts
 	?filter[title][_eq]=Hello
 
@@ -406,8 +408,6 @@ The nested query parameters are to be prefixed with an underscore.
 
 ::code-group
 ```http [REST]
-// There are two available syntax:
-
 GET /items/posts
 	?deep[translations][_filter][languages_code][_eq]=en-US
 
@@ -416,7 +416,6 @@ GET /items/posts
 ```
 
 ```graphql [GraphQL]
-# Natively supported by GraphQL.
 query {
 	posts {
 		translations(filter: { languages_code: { code: { _eq: "en-US" } } }) {
@@ -478,7 +477,6 @@ GET /items/posts
 ```
 
 ```graphql [GraphQL]
-# Natively supported by GraphQL.
 query {
 	posts {
 		dutch_translations: translations(filter: { code: { _eq: "nl-NL" } }) {
@@ -625,7 +623,11 @@ const result = await directus.request(
 ```
 ::
 
-:partial{content="json-function"}
+### The JSON Function
+
+Extract a specific value from a JSON field and return it as a separate field in the response. See [Using the `json(field, path)` function](/guides/connect/json/quickstart#using-the-json-function) for full path syntax and examples.
+
+This function cannot be used in `filter`. To filter on JSON values, use the [`_json` filter operator](/guides/connect/json/quickstart#filtering-with-_json) instead.
 
 ## Backlink
 

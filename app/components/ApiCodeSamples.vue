@@ -111,7 +111,10 @@ const { copy, copied } = useClipboard({ copiedDuring: 2000 });
 				/>
 			</div>
 		</div>
-		<template v-for="sample of samples" :key="sample.label">
+		<template
+			v-for="sample of samples"
+			:key="sample.label"
+		>
 			<div
 				v-show="active === (sample.libraryValue ?? sample.label)"
 				class="api-request-pre"
@@ -175,8 +178,8 @@ const { copy, copied } = useClipboard({ copiedDuring: 2000 });
 	line-height: 1.5;
 	background-color: transparent !important;
 	/* Reflow long lines at whitespace so they wrap instead of scrolling, but
-	   never split inside a token. A single token too wide to fit scrolls
-	   horizontally (via the wrapper's overflow) rather than breaking mid-word. */
+	never split inside a token. A single token too wide to fit scrolls
+	horizontally (via the wrapper's overflow) rather than breaking mid-word. */
 	white-space: pre-wrap;
 	overflow-wrap: normal;
 	word-break: normal;

@@ -1,13 +1,15 @@
 <script setup lang="ts">
 const route = useRoute();
 const menuDrawerOpen = ref(false);
-watch(() => route.path, () => { menuDrawerOpen.value = false; });
+watch(() => [route.path, route.hash], () => {
+	menuDrawerOpen.value = false;
+});
 
 const { mobileSectionNavigation, currentSection, allSectionItems } = useSectionNavigation();
 </script>
 
 <template>
-	<div class="flex @min-[40rem]/docs-pane:hidden sticky top-(--ui-header-height) z-10 -mx-4 mb-4 items-center border-b border-dashed border-default bg-default/75 px-4 py-3 backdrop-blur">
+	<div class="flex lg:hidden sticky top-(--ui-header-height) z-10 -mx-4 mb-4 items-center border-b border-dashed border-default bg-default/75 px-4 py-3 backdrop-blur">
 		<UDrawer
 			v-model:open="menuDrawerOpen"
 			direction="left"
