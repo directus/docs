@@ -1,50 +1,44 @@
 <script setup lang="ts">
-import type { OperationObject } from 'openapi3-ts/oas30';
+import type { ApiReferenceOperation } from '~/types';
+import slugify from '~/utils/slugify';
 
 defineProps<{
-	operations: (OperationObject & { method: string; path: string })[];
+	operations: ApiReferenceOperation[];
 }>();
 </script>
 
 <template>
-	<nav class="grow full block pl-4 pr-6 py-3 rounded-md border border-default bg-muted text-muted text-sm/6 font-mono">
+	<nav class="rounded-lg border border-default bg-default overflow-hidden">
 		<ULink
-			v-for="methodObject of operations"
-			:key="methodObject.path"
-			:to="`#${slugify(methodObject.summary!)}`"
-			class="block w-max hover:text-primary"
+			v-for="operation of operations"
+			:key="operation.method + operation.path"
+			:to="`#${slugify(operation.summary!)}`"
+			class="group flex items-center justify-between gap-3 px-4 py-2 hover:bg-elevated transition-colors border-b border-default last:border-0"
 		>
-			<span :class="methodObject.method.toLowerCase()">{{ methodObject.method.toUpperCase() }}</span> {{ methodObject.path }}
+			<div class="min-w-0">
+				<div class="text-default font-semibold text-xs">
+					{{ operation.summary }}
+				</div>
+				<div class="mt-0.5 font-mono text-xs truncate">
+					<span :class="['method', operation.method.toLowerCase()]">{{ operation.method.toUpperCase() }}</span>
+					<span class="text-muted ml-2">{{ operation.path }}</span>
+				</div>
+			</div>
+			<UIcon
+				name="i-lucide-chevron-right"
+				class="size-3.5 shrink-0 text-muted group-hover:text-default transition-colors"
+			/>
 		</ULink>
 	</nav>
 </template>
 
 <style scoped>
-.get {
-	color: var(--color-success);
-}
-
-.post {
-	color: var(--color-primary);
-}
-
-.put {
-	color: var(--color-warning);
-}
-
-.delete {
-	color: var(--color-error);
-}
-
-.patch {
-	color: var(--color-warning);
-}
-
-.options {
-	color: var(--color-info);
-}
-
-.head {
-	color: var(--color-info);
-}
+.method { font-weight: 700; }
+.method.get { color: var(--color-success); }
+.method.post { color: var(--color-primary); }
+.method.put { color: var(--color-warning); }
+.method.patch { color: var(--color-warning); }
+.method.delete { color: var(--color-error); }
+.method.options { color: var(--color-info); }
+.method.head { color: var(--color-info); }
 </style>

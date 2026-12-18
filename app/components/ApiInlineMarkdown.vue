@@ -1,32 +1,73 @@
 <script setup lang="ts">
-/**
- * Renderer for OpenAPI parameter/response descriptions.
- *
- * The full <MDC> component spins up the markdown parser + Shiki per instance,
- * and the API reference renders thousands of these recursively, which exhausts
- * the prerender heap. The overwhelming majority of descriptions are a single
- * line of plain text with no markdown, so we render those as a plain paragraph
- * and avoid the parser entirely.
- *
- * Anything containing markdown syntax (inline code, links, emphasis, lists,
- * code fences, etc.) falls back to <MDC> so its output stays correct.
- */
 import { computed } from 'vue';
 
 const props = defineProps<{
 	value: string;
 }>();
 
-// Defer to MDC for a faithful render when the description contains any markdown
-// control character or a line break - a plain <p> would collapse paragraph
-// breaks and drop list/heading structure.
-const hasMarkdown = computed(() => /[`*_[\]<>#|\n]|\]\(/.test(props.value));
+// Only spin up <MDC> for block markdown, links (so ProseA styling + baseURL
+// apply), or non-<br> HTML tags. Everything else renders via a fast pure
+// inline pass so the API reference avoids hundreds of MDC parser instances.
+const needsMdc = computed(() => {
+	const value = props.value;
+	if (value.includes('```') || value.includes('|') || value.includes('](')) return true;
+	if (/^(?:#{1,6}\s|[-*+]\s|\d+\.\s|>\s)/m.test(value)) return true;
+	const withoutCodeAndBr = value
+		.replace(/`[^`]+`/g, '')
+		.replace(/<br\s*\/?>/gi, '');
+	return /<[a-z/!]/i.test(withoutCodeAndBr);
+});
+
+const hasInlineMarkup = computed(() => /[`*_\n]|<br\s*\/?>/i.test(props.value));
+
+function escapeHtml(value: string) {
+	return value
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;')
+		.replace(/"/g, '&quot;')
+		.replace(/'/g, '&#39;');
+}
+
+function renderInline(value: string): string {
+	const tokens: string[] = [];
+	const stash = (html: string) => {
+		const idx = tokens.length;
+		tokens.push(html);
+		return `\u0000${idx}\u0000`;
+	};
+
+	let out = value
+		.replace(/`([^`]+)`/g, (_, code) => stash(`<code>${escapeHtml(code)}</code>`))
+		.replace(/<br\s*\/?>/gi, () => stash('<br>'));
+
+	out = escapeHtml(out)
+		.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+		.replace(/(^|[^\w])_([^_\n]+)_(?=[^\w]|$)/g, '$1<em>$2</em>')
+		.replace(/(^|[^\w])\*([^*\s][^*\n]*[^*\s]|[^*\s])\*(?=[^\w]|$)/g, '$1<em>$2</em>')
+		.replace(/\n/g, '<br>');
+
+	// eslint-disable-next-line no-control-regex
+	return out.replace(/\u0000(\d+)\u0000/g, (_, idx) => tokens[Number(idx)] ?? '');
+}
+
+const inlineHtml = computed(() => {
+	if (needsMdc.value || !hasInlineMarkup.value) return '';
+	return props.value
+		.split(/\n{2,}/)
+		.map(part => `<p>${renderInline(part)}</p>`)
+		.join('');
+});
 </script>
 
 <template>
 	<MDC
-		v-if="hasMarkdown"
+		v-if="needsMdc"
 		:value="value"
+	/>
+	<div
+		v-else-if="hasInlineMarkup"
+		v-html="inlineHtml"
 	/>
 	<ProseP v-else>
 		{{ value }}
