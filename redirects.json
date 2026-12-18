@@ -19,6 +19,18 @@
     "to": "/guides/flows/triggers",
     "statusCode": 301
   },
+  "/guides/connect/errors": {
+    "to": "/api/errors",
+    "statusCode": 301
+  },
+  "/guides/connect/filter-rules": {
+    "to": "/api/filter-rules",
+    "statusCode": 301
+  },
+  "/guides/connect/query-parameters": {
+    "to": "/api/query-parameters",
+    "statusCode": 301
+  },
   "/tutorials/getting-started": {
     "to": "/tutorials",
     "statusCode": 301

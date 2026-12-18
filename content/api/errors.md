@@ -1,5 +1,5 @@
 ---
-stableId: d6e42eb3-956e-4493-9dfd-9bcb3e118e5a
+stableId: bcae2f68-6534-45df-8085-5a2c0d6e20c5
 title: Errors
 description: Learn how Directus returns errors over REST, GraphQL, and the SDK. Includes core error codes, HTTP status codes, response shape, and patterns for handling errors in your application.
 ---
@@ -79,6 +79,7 @@ The `code` value in `extensions` lets you handle errors programmatically without
 
 | Error Code                    | Status | Description                                                                       |
 | ----------------------------- | ------ | --------------------------------------------------------------------------------- |
+| `COLLECTION_INACTIVE`         | 403    | The collection is inactive and can't be read or written. See [Inactive Collections](/guides/data-model/collections#inactive-collections). |
 | `CONTAINS_NULL_VALUES`        | 400    | A field can't be set to non-nullable because existing rows contain null values.   |
 | `CONTENT_TOO_LARGE`           | 413    | Uploaded content exceeds the configured size limit.                               |
 | `EMAIL_LIMIT_EXCEEDED`        | 429    | The email sending limit has been hit.                                             |
@@ -100,6 +101,7 @@ The `code` value in `extensions` lets you handle errors programmatically without
 | `INVALID_PROVIDER_CONFIG`     | 503    | The authentication provider is misconfigured.                                     |
 | `INVALID_QUERY`               | 400    | The query parameters can't be used as provided.                                   |
 | `INVALID_TOKEN`               | 403    | The access token is malformed or invalid.                                         |
+| `LICENSE_INVALID`             | 400    | The license key is invalid. `extensions.failure` gives the cause.                 |
 | `LIMIT_EXCEEDED`              | 403    | A configured limit (relations, depth, etc.) was exceeded.                         |
 | `METHOD_NOT_ALLOWED`          | 405    | The HTTP method isn't allowed on this endpoint.                                   |
 | `NOT_NULL_VIOLATION`          | 400    | A required field was submitted as null.                                           |
