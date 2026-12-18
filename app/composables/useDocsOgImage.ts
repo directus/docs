@@ -35,7 +35,15 @@ export async function useDocsOgImage(input: DocsOgImageInput = {}) {
 		ogTitle: title,
 		ogDescription: description,
 		ogImage: computed(() => ogImage.value),
+		ogImageWidth: computed(() => (ogImage.value ? 1200 : undefined)),
+		ogImageHeight: computed(() => (ogImage.value ? 630 : undefined)),
+		ogImageType: computed(() => (ogImage.value ? 'image/png' : undefined)),
 		twitterCard: 'summary_large_image',
+		twitterImage: computed(() => ogImage.value),
+	}, {
+		// Place SEO/OG meta tags right after viewport (weight -15) and before inlined styles (60)
+		// and preload links (70) so link unfurlers that cap <head> reads see og:image.
+		tagPriority: 15,
 	});
 
 	ogImage.value = await useOgImageUrl({
