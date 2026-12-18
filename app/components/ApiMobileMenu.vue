@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { scrollToHashWhenReady } from '~/router.options';
-
 const route = useRoute();
 const menuDrawerOpen = ref(false);
 const pendingHash = ref<string | null>(null);
@@ -16,7 +14,16 @@ function handleDrawerAfterLeave() {
 	if (!pendingHash.value) return;
 	const hash = pendingHash.value;
 	pendingHash.value = null;
-	scrollToHashWhenReady(hash);
+
+	// Wait for the drawer's focus restoration frame, then jump instantaneously so
+	// returning focus to the sticky menu button cannot interrupt a smooth scroll.
+	requestAnimationFrame(() => {
+		requestAnimationFrame(() => {
+			const id = decodeURIComponent(hash.replace(/^#/, ''));
+			const target = document.getElementById(id) ?? document.querySelector(hash) as HTMLElement | null;
+			target?.scrollIntoView({ behavior: 'instant', block: 'start' });
+		});
+	});
 }
 
 const { mobileSectionNavigation, currentSection, allSectionItems } = useSectionNavigation();
