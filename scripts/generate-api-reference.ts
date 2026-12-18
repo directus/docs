@@ -205,6 +205,8 @@ function apiParameter(parameter: ParameterObject): ApiReferenceParameter {
 
 	return {
 		name: parameter.name,
+		in: parameter.in,
+		required: parameter.required,
 		description: parameter.description,
 		schema: type ? { type } : undefined,
 	};

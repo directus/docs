@@ -5,6 +5,9 @@ const props = defineProps<{
 	operation: ApiReferenceOperation;
 }>();
 
+const pathParameters = computed(() => props.operation.parameters.filter(param => param.in === 'path'));
+const queryParameters = computed(() => props.operation.parameters.filter(param => param.in !== 'path'));
+
 const responseTabs = computed(() => props.operation.responses.map((response, index) => ({
 	label: response.code,
 	meta: response,
@@ -52,20 +55,51 @@ const statusCodeDescriptions: StatusCodeDescriptions = {
 			</ProseP>
 
 			<div
-				v-if="operation.parameters && operation.parameters.length > 0"
+				v-if="pathParameters.length > 0"
 				class="mb-12 last:mb-0"
 			>
 				<ProseH4
-					:id="slugify(operation.summary!) + '-params'"
+					:id="slugify(operation.summary!) + '-path-params'"
+				>
+					Path Parameters
+				</ProseH4>
+				<ProseFieldGroup>
+					<ProseField
+						v-for="param of pathParameters"
+						:key="param.name"
+						:name="param.name"
+						:type="param.schema?.type"
+						:required="param.required"
+						:ui="{
+							root: 'mb-0',
+							description: 'mt-2',
+						}"
+						class="[&_p]:my-0"
+					>
+						<ApiInlineMarkdown
+							v-if="param.description"
+							:value="param.description"
+						/>
+					</ProseField>
+				</ProseFieldGroup>
+			</div>
+
+			<div
+				v-if="queryParameters.length > 0"
+				class="mb-12 last:mb-0"
+			>
+				<ProseH4
+					:id="slugify(operation.summary!) + '-query-params'"
 				>
 					Query Parameters
 				</ProseH4>
 				<ProseFieldGroup>
 					<ProseField
-						v-for="param of operation.parameters"
-						:key="param.name"
+						v-for="param of queryParameters"
+						:key="`${param.in ?? 'query'}-${param.name}`"
 						:name="param.name"
 						:type="param.schema?.type"
+						:required="param.required"
 						:ui="{
 							root: 'mb-0',
 							description: 'mt-2',
