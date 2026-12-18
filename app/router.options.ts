@@ -3,8 +3,9 @@ import { useMutationObserver } from '@vueuse/core';
 import { nextTick } from 'vue';
 
 export const scrollPositions = new Map<number, number>();
-// Vue Router only passes savedPosition for entries it saved itself, which misses Back to a page's own hash entries.
-export const historyPop = { pending: false };
+// Set once a Back/Forward navigation finishes. Vue Router only passes savedPosition for entries it saved itself,
+// which misses Back to a page's own hash entries.
+export const historyRestore = { active: false };
 
 function getHashTarget(hash: string): HTMLElement | null {
 	const id = decodeURIComponent(hash.replace(/^#/, ''));
@@ -37,10 +38,7 @@ export default <RouterConfig>{
 		const scroller = document.getElementById('docs-scroll');
 		const scrollTarget = scroller ?? window;
 
-		const isHistoryPop = historyPop.pending;
-		historyPop.pending = false;
-
-		if (savedPosition || isHistoryPop) {
+		if (savedPosition || historyRestore.active) {
 			const position = window.history.state?.position as number | undefined;
 			const top = position === undefined ? undefined : scrollPositions.get(position);
 			await nextTick();

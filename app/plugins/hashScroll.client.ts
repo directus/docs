@@ -1,11 +1,11 @@
-import { scrollToHashWhenReady } from '~/router.options';
+import { historyRestore, scrollToHashWhenReady } from '~/router.options';
 
 export default defineNuxtPlugin((nuxtApp) => {
 	const route = useRoute();
 	const router = useRouter();
 
 	const scrollToRouteHash = async () => {
-		if (!route.hash) return;
+		if (!route.hash || historyRestore.active) return;
 		await nextTick();
 		scrollToHashWhenReady(route.hash);
 	};
