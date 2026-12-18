@@ -18,7 +18,9 @@ Directus generates each cache key from the following request properties:
 - **Share ID**, when the request uses a share
 - **Request IP address**, when an applicable access policy defines a matching IP access rule
 
-Because Directus hashes only recognized, sanitized query parameters rather than the raw query string, arbitrary or unknown URL query parameters are ignored. Adding a random cache-busting query parameter does not create a new cache entry or bypass the cache. To skip the cache on a request, enable `CACHE_SKIP_ALLOWED` and send a `Cache-Control: no-store` header.
+Directus hashes only recognized, sanitized query parameters rather than the raw query string. Unknown query parameter values are ignored (unless configured on a webhook flow), so changing a random parameter's value (for example `?cb=1` vs `?cb=2`) does not create a new cache entry or bypass the cache. Adding the first query parameter to a bare URL can still produce a different cache key because Directus applies default query fields.
+
+To bypass a cached response on a request, enable `CACHE_SKIP_ALLOWED` and send a `Cache-Control: no-store` header. Directus skips reading from the cache and can still store the fresh response.
 
 ::callout{icon="i-lucide-info"}
 **Internal Caching**
