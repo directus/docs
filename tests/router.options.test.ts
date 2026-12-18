@@ -58,7 +58,7 @@ describe('router scroll behavior', () => {
 			{ left: 0, top: 0 },
 		);
 
-		expect(scroller.scrollTo).toHaveBeenCalledWith({ top: 300, left: 0 });
+		expect(scroller.scrollTo).toHaveBeenCalledWith({ top: 300, left: 0, behavior: 'instant' });
 	});
 
 	it('falls back to the hash target when no docs scroll position was saved', async () => {

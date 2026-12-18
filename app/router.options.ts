@@ -3,9 +3,9 @@ import { useMutationObserver } from '@vueuse/core';
 import { nextTick } from 'vue';
 
 export const scrollPositions = new Map<number, number>();
-// Set once a Back/Forward navigation finishes. Vue Router only passes savedPosition for entries it saved itself,
-// which misses Back to a page's own hash entries.
-export const historyRestore = { active: false };
+// `active` is set once a Back/Forward navigation finishes. Vue Router only passes savedPosition for entries it saved
+// itself, which misses Back to a page's own hash entries. `pageReady` resolves when the destination page has rendered.
+export const historyRestore: { active: boolean; pageReady: Promise<unknown> } = { active: false, pageReady: Promise.resolve() };
 
 function getHashTarget(hash: string): HTMLElement | null {
 	const id = decodeURIComponent(hash.replace(/^#/, ''));
@@ -33,6 +33,13 @@ export function scrollToHashWhenReady(hash: string) {
 	const timeout = window.setTimeout(stop, 3000);
 }
 
+// Same wait as Nuxt's default scrollBehavior: restoring before the new page renders gets clamped to the old page's height.
+async function waitForPage(toPath: string, fromPath: string) {
+	if (toPath === fromPath) return nextTick();
+	await historyRestore.pageReady;
+	await new Promise(resolve => requestAnimationFrame(resolve));
+}
+
 export default <RouterConfig>{
 	scrollBehavior: async (to, from, savedPosition) => {
 		const scroller = document.getElementById('docs-scroll');
@@ -41,12 +48,12 @@ export default <RouterConfig>{
 		if (savedPosition || historyRestore.active) {
 			const position = window.history.state?.position as number | undefined;
 			const top = position === undefined ? undefined : scrollPositions.get(position);
-			await nextTick();
+			await waitForPage(to.path, from.path);
 			if (top === undefined && to.hash) {
 				scrollToHashWhenReady(to.hash);
 				return false;
 			}
-			scrollTarget.scrollTo({ top: top ?? 0, left: 0 });
+			scrollTarget.scrollTo({ top: top ?? 0, left: 0, behavior: 'instant' });
 			return;
 		}
 
