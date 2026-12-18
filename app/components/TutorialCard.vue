@@ -33,7 +33,7 @@ const imageSrc = computed(() => `/docs/img/tutorials/cards/${props.article.techn
 				alt=""
 			>
 			<div class="col-span-2">
-				<ProseP class="text-gray-900 dark:text-white text-base truncate font-bold text-pretty">
+				<ProseP class="text-gray-900 dark:text-white text-base font-bold text-pretty">
 					{{ article.title }}
 				</ProseP>
 				<ProseP class="text-sm text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">
