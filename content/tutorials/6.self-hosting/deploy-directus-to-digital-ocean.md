@@ -33,13 +33,8 @@ DigitalOcean can deploy an application from a Dockerfile hosted in a GitHub or G
 
 ```
 # syntax=docker/dockerfile:1.4
-FROM directus/directus:11.17.0
-USER root
-RUN corepack enable \
-&& corepack prepare pnpm@8.7.6 --activate \
-&& chown node:node /directus
+FROM directus/directus:12.7.0
 EXPOSE 8055
-USER node
 CMD : \
 && node /directus/cli.js bootstrap \
 && node /directus/cli.js start;
@@ -154,7 +149,7 @@ This issue can usually be circumvented by setting `PIDUSAGE_USE_PS` variable to 
 Ideally, this would be addressed by the authors of `pidusage` or `pm2`, but this can work by building a customized image with a `ps` implementation `pidusage` works with and use that on Digital Ocean:
 
 ```dockerfile
-FROM directus/directus:11.17.0
+FROM directus/directus:12.7.0
 
 USER root
 RUN apk --no-cache add procps
