@@ -60,9 +60,9 @@ export default defineComponent({
 		return () => {
 			const sorted = sortTabs(withIcons(slots.default?.() ?? []));
 			const tabLibraries = sorted.map(libraryValueForNode);
-			const hasLibraryTabs = tabLibraries.some(Boolean);
+			const isLibraryGroup = tabLibraries.length > 0 && tabLibraries.every(Boolean);
 
-			if (!hasLibraryTabs || attrs.sync) {
+			if (!isLibraryGroup || attrs.sync) {
 				return h(UiProseCodeGroup, attrs, { default: () => sorted });
 			}
 
@@ -74,7 +74,8 @@ export default defineComponent({
 			return h(UiProseCodeGroup, {
 				...attrs,
 				modelValue,
-				'onUpdate:modelValue': (value: string) => {
+				'onUpdate:modelValue': (value: string | undefined) => {
+					if (value === undefined) return;
 					localIndex.value = value;
 					const chosen = tabLibraries[Number(value)];
 					if (chosen) setLibrary(chosen);
