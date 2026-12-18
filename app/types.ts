@@ -17,6 +17,8 @@ export interface ApiReferenceCodeSample {
 
 export interface ApiReferenceParameter {
 	name?: string;
+	in?: 'query' | 'header' | 'path' | 'cookie';
+	required?: boolean;
 	description?: string;
 	schema?: {
 		type?: string;
