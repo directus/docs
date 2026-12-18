@@ -9,7 +9,7 @@ authors:
 description: Learn how to configure roles and permissions for complex automations.
 ---
 
-CRUDS permissions define what a role can and can't do to all items in a collection. Custom access permissions take
+CRUD permissions define what a role can and can't do to all items in a collection. Custom access permissions take
 things a step further and let you define what a role can and can't do to each item in a collection, _based on its
 [field values](/guides/data-model/fields)_.
 
@@ -73,7 +73,6 @@ To create a structured workflow for `articles`, follow these steps.
      - Set a filter under **Update > Use Custom > Field Validation** to ensure the user can only update article status
        to `under review`.
      - Keep delete permissions restricted.
-     - Keep shares permissions restricted.
    - For the `editor` role:
      - Keep create permissions restricted.
      - Enable all read permissions.
@@ -82,7 +81,6 @@ To create a structured workflow for `articles`, follow these steps.
      - Set a filter under **Update > Use Custom > Field Validation** to ensure the user can only update status to
        `published`.
      - Keep delete permissions restricted.
-     - Keep shares permissions restricted.
 
 ## Final Tips
 
