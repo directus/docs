@@ -35,23 +35,36 @@ watch(() => route.hash, hash => openFromHash(hash), { immediate: true });
 			{{ tagName ? `${tagName} Schemas` : 'Schemas' }}
 		</h2>
 
-		<ApiObject
+		<section
 			v-if="first && first.schema"
-			:schema-key="first.name"
-			:display-name="first.displayName"
-			:schema="first.schema"
-			:section-id="first.anchor"
-			:example="first.example"
-			:example-html="first.exampleHtml"
-			:typescript="first.typescript"
-			:typescript-html="first.typescriptHtml"
-		/>
+			:id="first.anchor"
+			class="lg:flex gap-10 items-start border-b border-default py-8 scroll-mt-32 lg:scroll-mt-20"
+		>
+			<div class="grow shrink-0 basis-6/12 order-2 lg:order-1">
+				<h2 class="text-2xl font-bold text-default mb-2">
+					{{ first.displayName }} Object
+				</h2>
+				<h3 class="text-xs font-medium text-muted uppercase tracking-wide mt-6 mb-2">
+					Attributes
+				</h3>
+				<ApiFieldGroup :param="first.schema" />
+			</div>
+			<div class="grow w-full lg:basis-6/12 lg:max-w-[480px] lg:min-w-0 order-1 lg:order-2 lg:sticky top-16 mb-6 lg:mb-0">
+				<ApiObjectExample
+					:label="`${first.displayName} Object`"
+					:example="first.example"
+					:example-html="first.exampleHtml"
+					:typescript="first.typescript"
+					:typescript-html="first.typescriptHtml"
+				/>
+			</div>
+		</section>
 
 		<details
 			v-for="entry of rest"
 			:id="entry.anchor"
 			:key="entry.name"
-			class="group border-b border-default py-4 scroll-mt-20"
+			class="group border-b border-default py-4 scroll-mt-32 lg:scroll-mt-20"
 			:open="openByName[entry.name]"
 			@toggle="setOpen(entry.name, $event)"
 		>
@@ -76,18 +89,29 @@ watch(() => route.hash, hash => openFromHash(hash), { immediate: true });
 				</ULink>.
 			</p>
 
-			<ApiObject
+			<section
 				v-else-if="entry.schema"
-				:schema-key="entry.name"
-				:display-name="entry.displayName"
-				:schema="entry.schema"
-				:section-id="null"
-				noun="Schema"
-				:example="entry.example"
-				:example-html="entry.exampleHtml"
-				:typescript="entry.typescript"
-				:typescript-html="entry.typescriptHtml"
-			/>
+				class="lg:flex gap-10 items-start border-b border-default py-8"
+			>
+				<div class="grow shrink-0 basis-6/12 order-2 lg:order-1">
+					<h2 class="text-2xl font-bold text-default mb-2">
+						{{ entry.displayName }} Schema
+					</h2>
+					<h3 class="text-xs font-medium text-muted uppercase tracking-wide mt-6 mb-2">
+						Attributes
+					</h3>
+					<ApiFieldGroup :param="entry.schema" />
+				</div>
+				<div class="grow w-full lg:basis-6/12 lg:max-w-[480px] lg:min-w-0 order-1 lg:order-2 lg:sticky top-16 mb-6 lg:mb-0">
+					<ApiObjectExample
+						:label="`${entry.displayName} Schema`"
+						:example="entry.example"
+						:example-html="entry.exampleHtml"
+						:typescript="entry.typescript"
+						:typescript-html="entry.typescriptHtml"
+					/>
+				</div>
+			</section>
 		</details>
 	</div>
 </template>

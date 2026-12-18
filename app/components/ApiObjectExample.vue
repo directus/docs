@@ -51,47 +51,10 @@ const { copy, copied } = useClipboard({ copiedDuring: 2000 });
 				/>
 			</div>
 		</div>
-		<template
-			v-for="tab of tabs"
-			:key="tab.value"
-		>
-			<div
-				v-show="active === tab.value"
-				class="api-object-pre"
-				v-html="tab.html"
-			/>
-		</template>
+		<div
+			v-if="activeTab"
+			class="api-code-pre api-code-pre--tall"
+			v-html="activeTab.html"
+		/>
 	</div>
 </template>
-
-<style>
-.api-object-pre {
-	max-width: 100%;
-	max-height: 32rem;
-	overflow: auto;
-	background-color: var(--ui-bg-muted);
-}
-
-.api-object-pre pre.shiki {
-	border: 0 !important;
-	border-radius: 0 !important;
-	margin: 0 !important;
-	padding: 0.75rem 1rem;
-	font-size: 0.75rem;
-	line-height: 1.5;
-	background-color: transparent !important;
-	white-space: pre-wrap;
-	overflow-wrap: normal;
-	word-break: normal;
-}
-
-.api-object-pre pre.shiki span {
-	color: var(--shiki-light);
-	background-color: var(--shiki-light-bg);
-}
-
-.dark .api-object-pre pre.shiki span {
-	color: var(--shiki-dark);
-	background-color: var(--shiki-dark-bg);
-}
-</style>

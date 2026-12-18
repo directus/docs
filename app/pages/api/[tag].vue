@@ -93,8 +93,9 @@ if (!apiReferencePage.value && !contentPage.value) {
 							</div>
 						</template>
 					</UPageHeader>
-					<ApiCopyButton
+					<CopyDocButton
 						:markdown-url="apiReferencePage.markdownUrl"
+						label="Copy"
 						class="shrink-0"
 					/>
 				</div>

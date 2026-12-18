@@ -10,9 +10,15 @@ import {
 	mcpServerUrl,
 } from '~/utils/agent-deeplinks';
 
-const props = defineProps<{
-	page: ContentCollectionItem;
-}>();
+const props = withDefaults(defineProps<{
+	page?: ContentCollectionItem;
+	markdownUrl?: string;
+	label?: string;
+}>(), {
+	page: undefined,
+	markdownUrl: undefined,
+	label: 'Copy page',
+});
 
 interface CopyMenuItem {
 	label: string;
@@ -27,7 +33,7 @@ const isMcpUrlCopied = ref(false);
 const isMarkdownLinkCopied = ref(false);
 
 const baseURL = useRuntimeConfig().app.baseURL;
-const markdownUrl = computed(() => withBase(`${props.page?.path ?? ''}.md`, baseURL));
+const markdownUrl = computed(() => withBase(props.markdownUrl ?? `${props.page?.path ?? ''}.md`, baseURL));
 const { copy } = useClipboard();
 
 function openExternal(url: string) {
@@ -116,7 +122,7 @@ const items = computed<CopyMenuItem[][]>(() => [
 			size="sm"
 			variant="soft"
 			leading-icon="i-lucide-copy"
-			:label="isCopied ? 'Copied!' : 'Copy page'"
+			:label="isCopied ? 'Copied!' : label"
 			@click="copyPage"
 		/>
 
@@ -129,6 +135,7 @@ const items = computed<CopyMenuItem[][]>(() => [
 				variant="soft"
 				color="neutral"
 				icon="i-lucide-chevron-down"
+				aria-label="More copy options"
 			/>
 			<template #item="{ item }">
 				<div class="flex gap-2 text-left">

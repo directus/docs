@@ -79,8 +79,9 @@ function statusDotClass(code: string) {
 						{{ operation.summary }}
 					</a>
 				</ProseH2>
-				<ApiCopyButton
+				<CopyDocButton
 					:markdown-url="operation.markdownUrl"
+					label="Copy"
 					class="shrink-0"
 				/>
 			</div>
