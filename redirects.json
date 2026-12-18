@@ -1,4 +1,8 @@
 {
+  "/auth/access-control": {
+    "to": "/guides/auth/access-control",
+    "statusCode": 301
+  },
   "/guides/automate/data-chain": {
     "to": "/guides/flows/data-chain",
     "statusCode": 301
