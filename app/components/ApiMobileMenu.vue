@@ -10,6 +10,19 @@ watch(() => [route.path, route.hash], ([, hash]) => {
 	menuDrawerOpen.value = false;
 });
 
+function handleDrawerNavClick(event: MouseEvent) {
+	const target = event.target instanceof Element ? event.target.closest('a[href]') : null;
+	if (!target) return;
+	const href = target.getAttribute('href') ?? '';
+	const hashIndex = href.indexOf('#');
+	if (hashIndex === -1) return;
+	const hash = href.slice(hashIndex);
+	if (hash === route.hash) {
+		pendingHash.value = hash;
+		menuDrawerOpen.value = false;
+	}
+}
+
 function handleDrawerCloseAutoFocus(event: Event) {
 	if (pendingHash.value) event.preventDefault();
 }
@@ -70,6 +83,7 @@ const { mobileSectionNavigation, currentSection, allSectionItems } = useSectionN
 					:navigation="mobileSectionNavigation"
 					variant="link"
 					highlight
+					@click="handleDrawerNavClick"
 				>
 					<template #link="{ link }">
 						<div

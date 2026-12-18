@@ -16,8 +16,12 @@ const needsMdc = computed(() => {
 	const value = props.value;
 	if (value.includes('```') || value.includes('|')) return true;
 	if (/^(?:#{1,6}\s|[-*+]\s|\d+\.\s|>\s)/m.test(value)) return true;
-	const withoutBr = value.replace(/<br\s*\/?>/gi, '');
-	return /<[a-z/!]/i.test(withoutBr);
+	// Route links with nested inline formatting (e.g. [`code`](/...) or [**bold**](/...)) to MDC.
+	if (/\[[^\]]*[`*_][^\]]*\]\(/.test(value)) return true;
+	const withoutCodeAndBr = value
+		.replace(/`[^`]+`/g, '')
+		.replace(/<br\s*\/?>/gi, '');
+	return /<[a-z/!]/i.test(withoutCodeAndBr);
 });
 
 const hasInlineMarkup = computed(() => /[`*_[\n]|<br\s*\/?>/i.test(props.value));
@@ -47,8 +51,8 @@ function renderInline(value: string): string {
 	};
 
 	let out = value
-		.replace(/<br\s*\/?>/gi, () => stash('<br>'))
 		.replace(/`([^`]+)`/g, (_, code) => stash(`<code>${escapeHtml(code)}</code>`))
+		.replace(/<br\s*\/?>/gi, () => stash('<br>'))
 		.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) =>
 			stash(`<a href="${escapeHtml(resolveHref(href))}">${escapeHtml(label)}</a>`),
 		);
@@ -56,7 +60,7 @@ function renderInline(value: string): string {
 	out = escapeHtml(out)
 		.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
 		.replace(/(^|[^\w])_([^_\n]+)_(?=[^\w]|$)/g, '$1<em>$2</em>')
-		.replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
+		.replace(/(^|[^\w])\*([^*\s][^*\n]*[^*\s]|[^*\s])\*(?=[^\w]|$)/g, '$1<em>$2</em>')
 		.replace(/\n/g, '<br>');
 
 	// eslint-disable-next-line no-control-regex

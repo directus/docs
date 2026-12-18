@@ -63,7 +63,7 @@ function statusDotClass(code: string) {
 	<UPageBody
 		:id="operationSlug"
 		:key="operation.method + operation.path"
-		class="lg:flex gap-10 items-start border-b border-default last:border-0 w-full scroll-mt-20"
+		class="lg:flex gap-10 items-start border-b border-default last:border-0 w-full scroll-mt-32 lg:scroll-mt-20"
 		prose
 	>
 		<div class="grow basis-6/12 min-w-0 order-2 lg:order-1">

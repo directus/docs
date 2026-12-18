@@ -70,11 +70,11 @@ if (!apiReferencePage.value && !contentPage.value) {
 	<UPage v-if="apiReferencePage">
 		<ApiMobileMenu />
 		<div class="border-b border-default py-8 mb-8 lg:flex gap-10 items-start">
-			<div class="border-0 shrink-0 basis-6/12 mb-6 lg:mb-0">
-				<div class="flex items-start justify-between gap-4 mb-4">
+			<div class="border-0 shrink-0 basis-6/12 min-w-0 mb-6 lg:mb-0">
+				<div class="flex flex-wrap sm:flex-nowrap items-start justify-between gap-4 mb-4">
 					<UPageHeader
 						:title="tag!.name"
-						class="border-0"
+						class="border-0 min-w-0"
 						:ui="{ title: 'title', headline: 'headline' }"
 					>
 						<template #headline>
