@@ -51,8 +51,10 @@ The **Reporting** section sets where the Data Studio sends users when they repor
 The **Report Error URL** is a template. Insert values from the error and the current session with `{{ }}` so your issue tracker receives the details automatically. For example:
 
 ```
-https://example.com/support/new?title={{ error.name }}&message={{ error.message }}&page={{ route.fullPath }}
+https://example.com/support/new?type={{ error.name }}
 ```
+
+Template values are inserted as plain text without URL encoding, so values containing `&`, `#`, or query strings (such as `error.message` or `route.fullPath`) can break or truncate query parameters.
 
 Click the :icon{name="material-symbols:add-box"} icon in the field to pick from the available values:
 
