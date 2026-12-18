@@ -26,7 +26,7 @@ const hasNested = computed(() => renderableChildren.value.length > 0 || renderab
 const isArrayOfObjects = computed(() => props.param.type === 'array' && hasNested.value);
 const arrayItemType = computed(() => {
 	if (renderableAnyOf.value.length > 0) {
-		const types = [...new Set(renderableAnyOf.value.map(option => option.objectRef ?? option.type ?? 'unknown'))];
+		const types = [...new Set(renderableAnyOf.value.map(option => option.type ?? (option.objectRef ? 'object' : 'unknown')))];
 		return types.length > 1 ? `(${types.join(' | ')})` : (types[0] ?? 'unknown');
 	}
 	return isArrayOfObjects.value ? 'object' : (props.param.itemsType ?? 'unknown');
@@ -100,10 +100,10 @@ const enumDisplay = computed(() => {
 		</div>
 
 		<div
-			v-if="param.example !== undefined"
+			v-if="param.example !== undefined && (param.name || typeof param.example !== 'object')"
 			class="mt-1.5 text-xs text-muted"
 		>
-			Example: <code class="text-default text-xs px-1 py-0 bg-elevated rounded-sm font-normal">{{ formatExample(param.example) }}</code>
+			Example: <code class="text-default text-xs px-1 py-0 bg-elevated rounded-sm font-normal break-all">{{ formatExample(param.example) }}</code>
 		</div>
 
 		<div

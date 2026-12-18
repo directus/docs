@@ -10,6 +10,10 @@ watch(() => [route.path, route.hash], ([, hash]) => {
 	menuDrawerOpen.value = false;
 });
 
+function handleDrawerCloseAutoFocus(event: Event) {
+	if (pendingHash.value) event.preventDefault();
+}
+
 function handleDrawerAfterLeave() {
 	if (!pendingHash.value) return;
 	const hash = pendingHash.value;
@@ -38,6 +42,7 @@ const { mobileSectionNavigation, currentSection, allSectionItems } = useSectionN
 			inset
 			:handle="false"
 			:ui="{ content: 'w-full max-w-2/3' }"
+			:content="{ onCloseAutoFocus: handleDrawerCloseAutoFocus }"
 			@after:leave="handleDrawerAfterLeave"
 		>
 			<UButton
