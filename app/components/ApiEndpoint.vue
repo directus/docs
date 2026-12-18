@@ -47,9 +47,12 @@ const statusCodeDescriptions: StatusCodeDescriptions = {
 				{{ operation.summary }}
 			</ProseH2>
 
-			<ProseP class="endpoint-description">
-				{{ operation.description }}
-			</ProseP>
+			<div
+				v-if="operation.description"
+				class="endpoint-description"
+			>
+				<ApiInlineMarkdown :value="operation.description" />
+			</div>
 
 			<div
 				v-if="operation.parameters && operation.parameters.length > 0"
@@ -87,9 +90,10 @@ const statusCodeDescriptions: StatusCodeDescriptions = {
 				<ProseH4 :id="slugify(operation.summary!) + '-request'">
 					Request Body
 				</ProseH4>
-				<ProseP v-if="operation.requestBody.description">
-					{{ operation.requestBody.description }}
-				</ProseP>
+				<ApiInlineMarkdown
+					v-if="operation.requestBody.description"
+					:value="operation.requestBody.description"
+				/>
 				<ApiParams :param="operation.requestBody.schema" />
 			</div>
 
@@ -122,8 +126,11 @@ const statusCodeDescriptions: StatusCodeDescriptions = {
 					<template
 						#content="{ item }"
 					>
-						<div>
-							{{ item.meta.description }}
+						<div
+							v-if="item.meta.description"
+							class="[&_p]:my-0"
+						>
+							<ApiInlineMarkdown :value="item.meta.description" />
 						</div>
 						<ApiParams
 							v-if="item.meta.schema"

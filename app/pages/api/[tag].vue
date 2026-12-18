@@ -33,10 +33,19 @@ if (!apiReferencePage.value) {
 		<div class="lg:flex gap-10 items-center border-b border-default py-7">
 			<UPageHeader
 				:title="tag!.name"
-				:description="tag!.description"
 				class="shrink basis-6/12 border-0"
-				:ui="{ title: 'title' }"
-			/>
+				:ui="{
+					title: 'title',
+					description: '[&_p:first-child]:mt-0 [&_p:last-child]:mb-0',
+				}"
+			>
+				<template
+					v-if="tag!.description"
+					#description
+				>
+					<ApiInlineMarkdown :value="tag!.description" />
+				</template>
+			</UPageHeader>
 			<ApiNav :operations="operations" />
 		</div>
 
