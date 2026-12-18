@@ -20,8 +20,16 @@ export default defineNuxtPlugin((nuxtApp) => {
 		if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
 		const link = event.target instanceof Element ? event.target.closest('#docs-scroll a[href^="#"]') : null;
-		const hash = link?.getAttribute('href');
-		if (!hash || hash === '#') return;
+		const href = link?.getAttribute('href');
+		if (!href || href === '#') return;
+
+		let hash = href;
+		try {
+			hash = `#${decodeURIComponent(href.slice(1))}`;
+		}
+		catch {
+			// Malformed escapes are used as written.
+		}
 
 		event.preventDefault();
 		if (hash === route.hash) scrollToHashWhenReady(hash);
