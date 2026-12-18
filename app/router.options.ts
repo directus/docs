@@ -5,7 +5,12 @@ import { nextTick } from 'vue';
 export const scrollPositions = new Map<number, number>();
 // `active` is set once a Back/Forward navigation finishes. Vue Router only passes savedPosition for entries it saved
 // itself, which misses Back to a page's own hash entries. `pageReady` resolves when the destination page has rendered.
-export const historyRestore: { active: boolean; pageReady: Promise<unknown> } = { active: false, pageReady: Promise.resolve() };
+// `pendingPosition` is the entry still waiting for that render; its visible scroll belongs to the previous page.
+export const historyRestore: { active: boolean; pageReady: Promise<unknown>; pendingPosition: number | undefined } = {
+	active: false,
+	pageReady: Promise.resolve(),
+	pendingPosition: undefined,
+};
 
 function getHashTarget(hash: string): HTMLElement | null {
 	const id = decodeURIComponent(hash.replace(/^#/, ''));
@@ -45,10 +50,14 @@ export default <RouterConfig>{
 		const scroller = document.getElementById('docs-scroll');
 		const scrollTarget = scroller ?? window;
 
-		if (savedPosition || historyRestore.active) {
+		// `to === from` is Vue Router re-scrolling for a duplicate push, such as a TOC click on the current hash.
+		if ((savedPosition || historyRestore.active) && to !== from) {
 			const position = window.history.state?.position as number | undefined;
 			const top = position === undefined ? undefined : scrollPositions.get(position);
+			historyRestore.pendingPosition = position;
 			await waitForPage(to.path, from.path);
+			if (window.history.state?.position !== position) return false;
+			historyRestore.pendingPosition = undefined;
 			if (top === undefined && to.hash) {
 				scrollToHashWhenReady(to.hash);
 				return false;

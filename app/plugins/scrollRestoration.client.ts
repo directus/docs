@@ -18,6 +18,15 @@ export default defineNuxtPlugin((nuxtApp) => {
 		// Unreadable or blocked storage only costs restores from before the reload.
 	}
 
+	const persist = () => {
+		try {
+			sessionStorage.setItem(STORAGE_KEY, JSON.stringify([...scrollPositions]));
+		}
+		catch {
+			// Same as above: the in-memory map still covers this session.
+		}
+	};
+
 	// Unlike a window popstate listener, this skips the router's own rollbacks after a cancelled Back.
 	router.options.history.listen((to, _from, info) => {
 		popTarget = info.delta ? to : undefined;
@@ -29,20 +38,27 @@ export default defineNuxtPlugin((nuxtApp) => {
 		}
 
 		const scroller = document.getElementById('docs-scroll');
-		if (currentPosition !== undefined && scroller) {
+		if (currentPosition !== undefined && currentPosition !== historyRestore.pendingPosition && scroller) {
 			scrollPositions.set(currentPosition, scroller.scrollTop);
-			try {
-				sessionStorage.setItem(STORAGE_KEY, JSON.stringify([...scrollPositions]));
-			}
-			catch {
-				// Same as above: the in-memory map still covers this session.
-			}
+			persist();
 		}
 	});
 
 	router.afterEach((to, _from, failure) => {
 		historyRestore.active = !failure && popTarget !== undefined && router.resolve(popTarget).fullPath === to.fullPath;
+		historyRestore.pendingPosition = undefined;
 		popTarget = undefined;
-		if (!failure) currentPosition = window.history.state?.position as number | undefined;
+		if (failure) return;
+
+		const position = window.history.state?.position as number | undefined;
+		// A push discards every forward entry and a replace changes its own; drop their offsets so a reused position
+		// can't restore another page's scroll.
+		if (!historyRestore.active && position !== undefined && currentPosition !== undefined) {
+			for (const key of scrollPositions.keys()) {
+				if (key === position || (position > currentPosition && key > position)) scrollPositions.delete(key);
+			}
+			persist();
+		}
+		currentPosition = position;
 	});
 });
