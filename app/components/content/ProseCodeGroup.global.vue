@@ -1,6 +1,6 @@
 <script lang="ts">
 import UiProseCodeGroup from '@nuxt/ui/components/prose/CodeGroup.vue';
-import { cloneVNode, defineComponent, Fragment, h, type VNode } from 'vue';
+import { cloneVNode, defineComponent, Fragment, h, onMounted, ref, type VNode } from 'vue';
 import { getLibraryByLabel } from '~/utils/libraries';
 
 function withIcons(nodes: VNode[]): VNode[] {
@@ -38,13 +38,51 @@ function sortTabs(nodes: VNode[]): VNode[] {
 	return [...flat].sort((a, b) => tabRank(a) - tabRank(b));
 }
 
+function libraryValueForNode(node: VNode): string | null {
+	const props = (node.props ?? {}) as Record<string, unknown>;
+	const label = props.filename || props.label;
+	if (!label) return null;
+	return getLibraryByLabel(String(label))?.value ?? null;
+}
+
 export default defineComponent({
 	name: 'ProseCodeGroup',
 	inheritAttrs: false,
 	setup(_, { slots, attrs }) {
-		return () => h(UiProseCodeGroup, attrs, {
-			default: () => sortTabs(withIcons(slots.default?.() ?? [])),
+		const { library, setLibrary } = useUserPreferences();
+		const mounted = ref(false);
+		const localIndex = ref<string>('0');
+
+		onMounted(() => {
+			mounted.value = true;
 		});
+
+		return () => {
+			const sorted = sortTabs(withIcons(slots.default?.() ?? []));
+			const tabLibraries = sorted.map(libraryValueForNode);
+			const hasLibraryTabs = tabLibraries.some(Boolean);
+
+			if (!hasLibraryTabs || attrs.sync) {
+				return h(UiProseCodeGroup, attrs, { default: () => sorted });
+			}
+
+			const matchedIndex = mounted.value && library.value
+				? tabLibraries.findIndex(value => value === library.value)
+				: -1;
+			const modelValue = matchedIndex !== -1 ? String(matchedIndex) : localIndex.value;
+
+			return h(UiProseCodeGroup, {
+				...attrs,
+				modelValue,
+				'onUpdate:modelValue': (value: string) => {
+					localIndex.value = value;
+					const chosen = tabLibraries[Number(value)];
+					if (chosen) setLibrary(chosen);
+				},
+			}, {
+				default: () => sorted,
+			});
+		};
 	},
 });
 </script>
