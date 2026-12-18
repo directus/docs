@@ -2,7 +2,9 @@ import type { RouterConfig } from '@nuxt/schema';
 import { useMutationObserver } from '@vueuse/core';
 import { nextTick } from 'vue';
 
-export const scrollPositions = new Map<string, number>();
+export const scrollPositions = new Map<number, number>();
+// Vue Router only passes savedPosition for entries it saved itself, which misses Back to a page's own hash entries.
+export const historyPop = { pending: false };
 
 function getHashTarget(hash: string): HTMLElement | null {
 	const id = decodeURIComponent(hash.replace(/^#/, ''));
@@ -35,11 +37,18 @@ export default <RouterConfig>{
 		const scroller = document.getElementById('docs-scroll');
 		const scrollTarget = scroller ?? window;
 
-		if (savedPosition) {
-			const key = window.history.state?.key as string | undefined;
-			const top = key ? (scrollPositions.get(key) ?? 0) : 0;
+		const isHistoryPop = historyPop.pending;
+		historyPop.pending = false;
+
+		if (savedPosition || isHistoryPop) {
+			const position = window.history.state?.position as number | undefined;
+			const top = position === undefined ? undefined : scrollPositions.get(position);
 			await nextTick();
-			scrollTarget.scrollTo({ top, left: 0 });
+			if (top === undefined && to.hash) {
+				scrollToHashWhenReady(to.hash);
+				return false;
+			}
+			scrollTarget.scrollTo({ top: top ?? 0, left: 0 });
 			return;
 		}
 
