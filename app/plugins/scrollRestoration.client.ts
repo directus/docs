@@ -32,16 +32,23 @@ export default defineNuxtPlugin((nuxtApp) => {
 		popTarget = info.delta ? to : undefined;
 	});
 
-	router.beforeEach((to, from) => {
-		if (to.path !== from.path) {
-			historyRestore.pageReady = new Promise(resolve => nuxtApp.hooks.hookOnce('page:loading:end', resolve));
-		}
-
+	const saveCurrent = () => {
 		const scroller = document.getElementById('docs-scroll');
 		if (currentPosition !== undefined && currentPosition !== historyRestore.pendingPosition && scroller) {
 			scrollPositions.set(currentPosition, scroller.scrollTop);
 			persist();
 		}
+	};
+
+	// A reload or full-page exit skips the router, so save here too.
+	window.addEventListener('pagehide', saveCurrent);
+
+	router.beforeEach((to, from) => {
+		if (to.path !== from.path) {
+			historyRestore.pageReady = new Promise(resolve => nuxtApp.hooks.hookOnce('page:loading:end', resolve));
+		}
+
+		saveCurrent();
 	});
 
 	router.afterEach((to, _from, failure) => {
