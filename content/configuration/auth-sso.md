@@ -62,6 +62,16 @@ The default Directus email/password authentication flow. No additional configura
 
 ## OAuth 2.0
 
+When you create an OAuth app with your identity provider, register this callback URL (also called the redirect URI or authorization callback URL):
+
+```
+<PUBLIC_URL>/auth/login/<provider>/callback
+```
+
+Replace `<provider>` with the provider name from `AUTH_PROVIDERS`. For example, with `PUBLIC_URL="https://directus.example.com"` and `AUTH_PROVIDERS="github"`, register `https://directus.example.com/auth/login/github/callback`. The `openid` driver uses the same callback URL. If you configure `AUTH_ALLOWED_PUBLIC_URLS`, register the callback URL for each supported public URL (Directus uses the matching request origin and falls back to `PUBLIC_URL`).
+
+To start a login, send the user to `<PUBLIC_URL>/auth/login/<provider>`. The optional `redirect` query parameter sets where Directus sends the user after a successful login, for example `/auth/login/github?redirect=https://app.example.com/dashboard`. It is not the OAuth redirect URI, so do not register it with your identity provider. Relative paths and HTTP(S) URLs with the same origin as `PUBLIC_URL` are allowed. Add external redirect URLs, including their paths, to `AUTH_<PROVIDER>_REDIRECT_ALLOW_LIST`.
+
 | Variable                                    | Description                                                                                                                                                                                                                    | Default Value    |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- |
 | `AUTH_<PROVIDER>_CLIENT_ID`                 | Client identifier for the OAuth provider.                                                                                                                                                                                      |                  |
