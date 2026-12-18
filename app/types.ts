@@ -2,6 +2,7 @@ export interface FlattenedParam {
 	name: string | undefined;
 	type: string | undefined;
 	description: string | undefined;
+	required?: boolean;
 	children?: FlattenedParam[];
 	anyOf?: FlattenedParam[];
 }

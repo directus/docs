@@ -107,14 +107,18 @@ function resolveSchema(schemaOrRef: SchemaObject | ReferenceObject): SchemaObjec
 	return '$ref' in schemaOrRef ? resolveRef<SchemaObject>(openapi, schemaOrRef.$ref) : schemaOrRef;
 }
 
-function flattenSchema(schemaOrRef: SchemaObject | ReferenceObject, name?: string, seen: Set<string> = new Set()): FlattenedParam | null {
+function isEmptyParam(param: FlattenedParam): boolean {
+	return !param.type && !param.anyOf?.length && !param.children?.length && !param.description;
+}
+
+function flattenSchema(schemaOrRef: SchemaObject | ReferenceObject, name?: string, seen: Set<string> = new Set(), required?: boolean): FlattenedParam | null {
 	const ref = '$ref' in schemaOrRef ? schemaOrRef.$ref : null;
 
 	if (ref) {
-		if (seen.has(ref)) return { name, type: 'object', description: undefined };
+		if (seen.has(ref)) return { name, type: 'object', description: undefined, ...(required ? { required: true } : {}) };
 		if (flattenCache.has(ref)) {
 			const cached = flattenCache.get(ref)!;
-			return cached ? { ...cached, name } : null;
+			return cached ? { ...cached, name, ...(required ? { required: true } : {}) } : null;
 		}
 	}
 
@@ -123,24 +127,38 @@ function flattenSchema(schemaOrRef: SchemaObject | ReferenceObject, name?: strin
 
 	const nextSeen = ref ? new Set(seen).add(ref) : seen;
 	const type = Array.isArray(schema.type) ? schema.type.join(' | ') : schema.type;
-	const node: FlattenedParam = { name, type, description: schema.description };
+	const node: FlattenedParam = { name, type, description: schema.description, ...(required ? { required: true } : {}) };
+	const union = ('anyOf' in schema && schema.anyOf)
+		? schema.anyOf
+		: ('oneOf' in schema && schema.oneOf)
+			? schema.oneOf
+			: null;
 
-	if ('anyOf' in schema && schema.anyOf) {
-		node.anyOf = schema.anyOf
+	if (union) {
+		const options = union
 			.map(child => flattenSchema(child, undefined, nextSeen))
-			.filter((child): child is FlattenedParam => child !== null);
+			.filter((child): child is FlattenedParam => child !== null && !isEmptyParam(child));
+
+		if (options.length > 0) node.anyOf = options;
 	}
 	else if (schema.type === 'object') {
-		node.children = Object.entries(schema.properties ?? {})
-			.map(([key, value]) => flattenSchema(value, key, nextSeen))
+		const requiredFields = new Set(schema.required ?? []);
+		const children = Object.entries(schema.properties ?? {})
+			.map(([key, value]) => flattenSchema(value, key, nextSeen, requiredFields.has(key)))
 			.filter((child): child is FlattenedParam => child !== null);
+
+		if (children.length > 0) node.children = children;
 	}
-	else if (schema.type === 'array') {
-		const parsedItems = flattenSchema(schema.items ?? {}, undefined, nextSeen);
-		if (parsedItems) node.children = [parsedItems];
+	else if (schema.type === 'array' && schema.items) {
+		const parsedItems = flattenSchema(schema.items, undefined, nextSeen);
+		if (parsedItems && !isEmptyParam(parsedItems)) node.children = [parsedItems];
 	}
 
-	if (ref) flattenCache.set(ref, { ...node, name: undefined });
+	if (ref) {
+		const { required: _, ...cacheable } = node;
+		flattenCache.set(ref, { ...cacheable, name: undefined });
+	}
+
 	return node;
 }
 
