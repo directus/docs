@@ -34,13 +34,13 @@ When `MCP_ENABLED` is set to `false`, the MCP server cannot be enabled through *
 
 ## Model Context Protocol OAuth
 
-MCP OAuth adds browser-based authorization for compatible MCP clients. It is on by default, which mounts the OAuth discovery, authorization, token, registration, and revocation routes. Set `MCP_OAUTH_ENABLED` to `false` to turn it off.
+MCP OAuth adds browser-based authorization for compatible MCP clients. From Directus 12.8.0, it is on by default, which mounts the OAuth discovery, authorization, token, registration, and revocation routes. Set `MCP_OAUTH_ENABLED` to `false` to turn it off.
 
 MCP OAuth needs `PUBLIC_URL` to meet the [Public URL requirements](#public-url-requirements), because the OAuth URLs are built from it. Otherwise Directus turns MCP OAuth off at startup and logs a warning.
 
 Client ID Metadata Document registration is on by default. Dynamic Client Registration is off; enable it with `MCP_OAUTH_DCR_ENABLED=true`. Both the environment variable and project setting must allow a registration mode before Directus advertises or accepts it.
 
-**OAuth Enabled** and **Client ID Metadata Document** are on by default in **Settings** > **AI** > **Model Context Protocol**. Upgrading to Directus 12.8.0 turns both on for existing projects too, including projects that had them off. To keep MCP OAuth off, set `MCP_OAUTH_ENABLED=false`, or turn off **OAuth Enabled** in each project after upgrading. MCP itself stays off until an administrator enables **MCP Server**.
+**OAuth Enabled** and **Client ID Metadata Document** are on by default in **Settings** > **AI** > **Model Context Protocol**. Upgrading to Directus 12.8.0 or later turns both on for existing projects too, including projects that had them off. To keep MCP OAuth off, set `MCP_OAUTH_ENABLED=false`, or turn off **OAuth Enabled** in each project after upgrading. MCP itself stays off until an administrator enables **MCP Server**.
 
 ### Public URL Requirements
 
