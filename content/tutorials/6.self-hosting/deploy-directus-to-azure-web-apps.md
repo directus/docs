@@ -56,13 +56,13 @@ Within the Azure Marketplace, select the Web App resource. When creating a Web A
 - **Image source:** Other container registries
 - **Access Type:** Public
 - **Registry server URL:** https://index.docker.io
-- **Image and tag:** directus/directus:12.7.0
+- **Image and tag:** directus/directus:12.8.0
 - **Port:** 8055
 
 
 ::callout{icon="i-lucide-info"}
 
-In this section, we will specify the version of Directus as `12.7.0` as the latest at the time of writing. Please refer to the [releases](https://github.com/directus/directus/releases) and replace this with the latest version.
+In this section, we will specify the version of Directus as `12.8.0` as the latest at the time of writing. Please refer to the [releases](https://github.com/directus/directus/releases) and replace this with the latest version.
 
 ::
 

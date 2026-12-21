@@ -34,7 +34,7 @@ metadata:
 spec:
   containers:
   - name: directus
-    image: directus/directus:12.7.0
+    image: directus/directus:12.8.0
     ports:
       - name: http
         containerPort: 8055
@@ -65,7 +65,7 @@ metadata:
 spec:
   containers:
   - name: directus
-    image: directus/directus:12.7.0
+    image: directus/directus:12.8.0
     ports:
       - containerPort: 80
     env:
@@ -103,7 +103,7 @@ spec:
     spec:
       containers:
       - name: directus
-        image: directus/directus:12.7.0
+        image: directus/directus:12.8.0
         ports:
           - containerPort: 80
         env:
@@ -192,7 +192,7 @@ spec:
     spec:
       containers:
       - name: directus
-        image: directus/directus:12.7.0
+        image: directus/directus:12.8.0
         ports:
           - containerPort: 80
 ```
@@ -223,7 +223,7 @@ spec:
     spec:
       containers:
       - name: directus
-        image: directus/directus:12.7.0
+        image: directus/directus:12.8.0
         ports:
           - containerPort: 80
         env:

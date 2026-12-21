@@ -121,7 +121,7 @@ Three things need to change. The diff below shows what to remove (red) and what 
      image: redis:6
  
    directus:
-     image: directus/directus:12.7.0
+     image: directus/directus:12.8.0
      depends_on:
 -      database:
 -        condition: service_healthy

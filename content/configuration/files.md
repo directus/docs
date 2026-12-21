@@ -49,12 +49,20 @@ Based on your configured drivers, you must also provide additional variables, wh
 | `STORAGE_<LOCATION>_SERVER_SIDE_ENCRYPTION`            | S3 server side encryption.        |                    |
 | `STORAGE_<LOCATION>_SERVER_SIDE_ENCRYPTION_KMS_KEY_ID` | S3 server side encryption kms id. |                    |
 | `STORAGE_<LOCATION>_FORCE_PATH_STYLE`                  | S3 force path style.              | false              |
-| `STORAGE_<LOCATION>_CONNECTION_TIMEOUT`                | S3 connection timeout (ms).       | 5000               |
+| `STORAGE_<LOCATION>_CONNECTION_TIMEOUT`                | S3 connection timeout (ms). Includes the [proxy](#proxy) handshake. | 5000               |
 | `STORAGE_<LOCATION>_SOCKET_TIMEOUT`                    | S3 socket timeout (ms).           | 120000             |
 | `STORAGE_<LOCATION>_MAX_SOCKETS`                       | S3 max sockets.                   | 500                |
 | `STORAGE_<LOCATION>_KEEP_ALIVE`                        | S3 keep alive.                    | true               |
 
 <sup>[1]</sup> When overriding this variable for S3, make sure to add your bucket's region in the endpoint: `s3.{region}.amazonaws.com`.
+
+#### Proxy
+
+The S3 driver sends its requests through the proxy set in the `HTTP_PROXY` and `HTTPS_PROXY` environment variables. HTTPS requests use `HTTP_PROXY` when `HTTPS_PROXY` is not set. To reach S3 directly while a proxy is configured, add the S3 host to `NO_PROXY`.
+
+These variables are read from the process environment only. Directus does not read them from a `.env` or config file.
+
+`STORAGE_<LOCATION>_CONNECTION_TIMEOUT` also covers the proxy handshake. Raise it if your proxy is slow to connect.
 
 ### Google Cloud Storage (`gcs`)
 

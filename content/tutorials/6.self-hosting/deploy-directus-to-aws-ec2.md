@@ -116,7 +116,7 @@ Update the `docker-compose.yml` file with the content:
 version: "3"
 services:
   directus:
-    image: directus/directus:12.7.0
+    image: directus/directus:12.8.0
     ports:
       - 80:80
     volumes:
