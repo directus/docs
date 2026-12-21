@@ -25,7 +25,7 @@ This guide covers setting up Docker, configuring Docker Compose, using Nginx as 
 
 If you have successfully followed the [Create a Project guide](/getting-started/create-a-project), you should have a directory with a `docker-compose.yml` file, `database/` directory with a `data.db` file, `uploads/` directory, and `extensions/` directory.
 
-Make sure your `docker-compose.yml` uses `directus/directus:12.7.0`, a `SECRET` value, and a `PUBLIC_URL` that matches the final URL you plan to use.
+Make sure your `docker-compose.yml` uses `directus/directus:12.8.0`, a `SECRET` value, and a `PUBLIC_URL` that matches the final URL you plan to use.
 
 Use `scp` (Secure Copy Protocol) to upload the local folder to your server.
 

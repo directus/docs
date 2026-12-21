@@ -44,20 +44,20 @@ Copy the connection name for later usage.
 
 ::callout{icon="i-lucide-info"}
 
-In this section, we will specify the version of Directus as `12.7.0` as the latest at the time of writing. Please refer to the [releases](https://github.com/directus/directus/releases) and replace this with the latest version.
+In this section, we will specify the version of Directus as `12.8.0` as the latest at the time of writing. Please refer to the [releases](https://github.com/directus/directus/releases) and replace this with the latest version.
 
 ::
 
 To deploy a Docker container to Cloud Run, you must first prepare the container. On your local computer, create a `Dockerfile` with the following content, which creates a new Docker image using the Directus image as the base image:
 
 ```yml
-FROM directus/directus:12.7.0
+FROM directus/directus:12.8.0
 ```
 
-Next, Build the docker image and tag it to be `directus:12.7.0`:
+Next, Build the docker image and tag it to be `directus:12.8.0`:
 
 ```bash
-docker build -t directus:12.7.0 --platform linux/amd64 .
+docker build -t directus:12.8.0 --platform linux/amd64 .
 ```
 
 ::callout{icon="i-lucide-info"}
@@ -65,7 +65,7 @@ docker build -t directus:12.7.0 --platform linux/amd64 .
 ### Using an Apple Silicon Machine?
 
 ```bash
-docker buildx build --load -t directus:12.7.0 --platform linux/amd64 .
+docker buildx build --load -t directus:12.8.0 --platform linux/amd64 .
 ```
 
 ::
@@ -113,7 +113,7 @@ gcloud auth configure-docker us-central1-docker.pkg.dev
 Tag the local docker image you built with the repository:
 
 ```bash
-docker tag directus:12.7.0 us-central1-docker.pkg.dev/directus-project/directus-repo/directus:12.7.0
+docker tag directus:12.8.0 us-central1-docker.pkg.dev/directus-project/directus-repo/directus:12.8.0
 ```
 
 Replace `directus-project` is the project ID you are working on, `directus-repo` with the repository you created, and the region if required.
@@ -121,7 +121,7 @@ Replace `directus-project` is the project ID you are working on, `directus-repo`
 Finally, push the Docker image to the Artifact Registry:
 
 ```bash
-docker push  us-central1-docker.pkg.dev/directus-project/directus-repo/directus:12.7.0
+docker push  us-central1-docker.pkg.dev/directus-project/directus-repo/directus:12.8.0
 ```
 
 ## Set up Cloud Run
