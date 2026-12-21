@@ -32,18 +32,18 @@ encore service new directus -t typescript-directus
 brew install encoredev/tap/encore
 ```
 
-Deploying also needs an [Encore account](https://app.encore.dev) and an AWS or GCP account to connect to it.
+Deploying also needs an [Encore account](https://app.encore.dev) on a plan that deploys to your own cloud (Pro or Enterprise), and an AWS or GCP account to connect to it.
 
 ## Step 1: Create the project
 
-Create a directory for the project and install Directus with the Encore SDK. The entry file imports `@directus/api` and `@directus/storage` directly, so they are installed as dependencies of their own.
+Create a directory for the project and install Directus with the Encore SDK. The entry file imports `@directus/api` and `@directus/storage` directly, so they are installed as dependencies of their own, pinned to the versions `directus` itself depends on. This tutorial was tested with Directus 12.7.0 and Encore 2.0.6.
 
 ```bash [Terminal]
 mkdir my-directus && cd my-directus
 git init
 npm init -y
 npm pkg set type=module
-npm i directus @directus/api @directus/storage @encore.dev/sdk
+npm i --save-exact directus@12.7.0 @directus/api@42.0.0 @directus/storage@13.0.0 @encore.dev/sdk@2.0.6
 echo 26 > .nvmrc
 ```
 
@@ -93,20 +93,17 @@ Create `server.ts`, which declares the infrastructure, sets the [configuration v
 
 ```ts [server.ts]
 import { spawnSync } from 'node:child_process'
-import http from 'node:http'
-import { syncBuiltinESMExports } from 'node:module'
 import { appMeta, gateway } from '@encore.dev/sdk/env'
 import { secret } from '@encore.dev/sdk/config'
 import { Database } from '@encore.dev/sdk/storage/postgres'
 import { Database as Redis } from '@encore.dev/sdk/storage/redis'
-import { instrumentHTTP } from '@encore.dev/sdk/tracing/node'
 import { StorageManager } from '@directus/storage'
 import { EncoreBucketDriver } from './storage.ts'
 
 // Directus's own migrations manage the schema, so it connects with admin access.
 const db = new Database('directus')
 
-// Shared cache and messages for when Directus runs as several instances.
+// Shared cache, messages and scheduling for when Directus runs as several instances.
 const redis = new Redis('directus-cache')
 
 /** The secret Directus signs tokens with: a random string of at least 32 characters. */
@@ -129,6 +126,8 @@ if (!local) {
   env.CACHE_ENABLED ||= 'true'
   env.CACHE_STORE ||= 'redis'
   env.CACHE_AUTO_PURGE ||= 'true'
+  // Scheduled Flows run once across all instances, not once per instance.
+  env.SYNCHRONIZATION_STORE ||= 'redis'
 }
 
 // Encore passes the address to listen on as ENCORE_LISTEN_ADDR (host:port).
@@ -142,7 +141,7 @@ env.PUBLIC_URL ||= gateway('api').url
 env.SECRET ||= directusSecret() || (local ? 'local-development-only-secret-0123456789' : '')
 env.ADMIN_EMAIL ||= 'admin@example.com'
 env.ADMIN_PASSWORD ||= adminPassword() || (local ? 'directus' : '')
-env.STORAGE_LOCATIONS = 'encore'
+env.STORAGE_LOCATIONS ||= 'encore'
 
 // Install Directus's system tables on the first start and migrate them on
 // later ones, creating the first admin user along with them.
@@ -158,19 +157,19 @@ storage.registerDriver('encore', EncoreBucketDriver as never)
 storage.registerLocation('encore', { driver: 'encore', options: {} })
 _cache.storage = storage
 
-// Wrapping the server Directus creates gives every request a trace in Encore.
-// Directus imports node:http as a namespace, which only sees the change once
-// the built-in module's exports are synced.
-const createServer = http.createServer
-http.createServer = ((handler: http.RequestListener) =>
-  createServer(instrumentHTTP(handler))) as typeof http.createServer
-syncBuiltinESMExports()
-
-const { startServer } = await import('@directus/api/server')
-await startServer()
+// Start the API the way the `directus start` command does, in this process so
+// the storage location above applies.
+process.argv.splice(2, Infinity, 'start')
+await import('@directus/api/cli/run.js')
 ```
 
-`PUBLIC_URL` points at the `api` gateway in every environment, and the first admin user is `admin@example.com`, with its password read from a secret once deployed. Variables you set yourself take precedence over these defaults, as does any other [Directus configuration](/configuration/general) you add to the environment.
+`PUBLIC_URL` points at the `api` gateway in every environment, and the first admin user is `admin@example.com`, with its password read from a secret once deployed.
+
+The database, Redis and the listen address always come from Encore, since they are what Encore provisions and routes to. Everything else is a default: setting `PUBLIC_URL`, `SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `STORAGE_LOCATIONS` or the cache variables yourself overrides it, and any other [Directus configuration](/configuration/general) you add to the environment applies as usual.
+
+::callout{icon="i-lucide-info" title="Directus internals"}
+Directus has no public way to add a storage driver, so `server.ts` registers the `encore` location through `@directus/api`'s internal storage cache. That is why the versions are pinned: check this step when you upgrade Directus.
+::
 
 ## Step 4: Store files in an Encore bucket
 
@@ -215,7 +214,7 @@ export class EncoreBucketDriver {
 
   async copy(src: string, dest: string) {
     const download = await files.download(src)
-    await files.uploadStream(dest, download.stream())
+    await files.uploadStream(dest, download.stream(), { contentType: download.contentType })
   }
 
   async move(src: string, dest: string) {
@@ -239,23 +238,35 @@ Start the app from the project's root.
 encore run
 ```
 
-The first start installs the Directus system tables and creates the admin user. Open the Studio at `http://api.localhost:4000/admin` and log in as `admin@example.com` with the password `directus`. The development dashboard linked in your terminal shows a trace for every request.
+The first start installs the Directus system tables and creates the admin user. Open the Studio at `http://api.localhost:4000/admin` and log in as `admin@example.com` with the password `directus`. The development dashboard linked in your terminal lists the requests that reach Directus through the gateway.
 
 ## Step 6: Deploy to AWS or GCP
 
-Deployed environments read the token secret and the admin password from Encore secrets. Set them for your production environments with the Encore CLI, which reads each value from stdin:
+Deployments go through the Encore Platform, which builds each pushed Git commit into a container image and provisions the database, bucket and Redis in an AWS or GCP account you connect to it.
 
-```bash [Terminal]
-node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))" | encore secret set --service directus --type production DirectusSecret
-encore secret set --service directus --type production DirectusAdminPassword
-```
-
-Deployments go through the Encore Platform, which builds each pushed Git commit into a container image and provisions the database, bucket and Redis in an AWS or GCP account you connect in the [Encore dashboard](https://app.encore.dev). Log in with an Encore account, link the app and deploy a branch to an environment.
+Log in, and link the app to the Encore Platform. Linking creates the app there, records its ID in `encore.app.json` and adds an `encore` Git remote.
 
 ```bash [Terminal]
 encore auth login
-encore platform link --new
-encore deploy new --env production --branch main
+encore platform link
+```
+
+In the [Encore dashboard](https://app.encore.dev), connect your AWS or GCP account and create an environment named `production` in it, as Encore's [AWS](https://encore.dev/docs/platform/deploy/aws) and [GCP](https://encore.dev/docs/platform/deploy/gcp) guides describe. New apps also come with a `staging` environment on Encore Cloud that deploys every push to `main`: to deploy only to your own cloud, set it to manual deployment under **staging** > **Settings** > **Deployment** before you push.
+
+Deployed environments read the token secret and the admin password from Encore secrets. Set them for `production` with the Encore CLI, which reads each value from stdin:
+
+```bash [Terminal]
+node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))" | encore secret set --service directus --env production DirectusSecret
+encore secret set --service directus --env production DirectusAdminPassword
+```
+
+The Encore Platform builds from Git, so commit the project and push it, then deploy the branch to `production`:
+
+```bash [Terminal]
+git add -A
+git commit -m "Deploy Directus with Encore"
+git push encore main
+encore deploy new --env production --branch main --wait
 ```
 
 Once the deployment is live, open `/admin` on the `api` gateway's URL, which the Encore dashboard lists for the environment, and log in as `admin@example.com` with the password you set. Change the admin's email address under **User Directory** afterwards, since the address is only used to create the user on the first start.
