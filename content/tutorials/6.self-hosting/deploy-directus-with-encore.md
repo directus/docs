@@ -141,7 +141,7 @@ env.PUBLIC_URL ||= gateway('api').url
 env.SECRET ||= directusSecret() || (local ? 'local-development-only-secret-0123456789' : '')
 env.ADMIN_EMAIL ||= 'admin@example.com'
 env.ADMIN_PASSWORD ||= adminPassword() || (local ? 'directus' : '')
-env.STORAGE_LOCATIONS ||= 'encore'
+env.STORAGE_LOCATIONS = 'encore'
 
 // Install Directus's system tables on the first start and migrate them on
 // later ones, creating the first admin user along with them.
@@ -165,7 +165,7 @@ await import('@directus/api/cli/run.js')
 
 `PUBLIC_URL` points at the `api` gateway in every environment, and the first admin user is `admin@example.com`, with its password read from a secret once deployed.
 
-The database, Redis and the listen address always come from Encore, since they are what Encore provisions and routes to. Everything else is a default: setting `PUBLIC_URL`, `SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `STORAGE_LOCATIONS` or the cache variables yourself overrides it, and any other [Directus configuration](/configuration/general) you add to the environment applies as usual.
+The database, Redis, file storage and the listen address always come from Encore, since they are what Encore provisions and routes to. Everything else is a default: setting `PUBLIC_URL`, `SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` or the cache variables yourself overrides it, and any other [Directus configuration](/configuration/general) you add to the environment applies as usual.
 
 ::callout{icon="i-lucide-info" title="Directus internals"}
 Directus has no public way to add a storage driver, so `server.ts` registers the `encore` location through `@directus/api`'s internal storage cache. That is why the versions are pinned: check this step when you upgrade Directus.
